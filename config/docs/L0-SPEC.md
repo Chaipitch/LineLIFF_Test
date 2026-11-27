@@ -191,6 +191,7 @@ Field lists below are the **initial members of the field sets** (D-21); admins c
 | Activity Purpose | `ActivityPurpose__c` | as Salesforce says | Existing org picklist (1. Initial Meeting … 6. Other). In the field set since 2026-11-09 (BA, D-54). |
 | Date | `ActivityDate` | as Salesforce says | Any date (D-32). |
 | Comments | `Description` | as Salesforce says | Long text. |
+| Request Approval from Manager | `Request_Approval_from_Manager__c` | optional | Existing org checkbox, below Description; unticked by default (user, 2026-11-27, D-56). |
 | Attachments | Salesforce Files | no | After save; limits Q-A6a (D-34). On (setting *Attachments Enabled*) since 2026-11-04. |
 | — (server) | `Subject` | layout | "<Type label> – <Account name>" (or "Task – <Account name>" without a Type; format in label `SalesReport_Activity_Subject`). |
 | — (server) | `OwnerId` | layout | The rep. |

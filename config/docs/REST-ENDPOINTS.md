@@ -133,7 +133,7 @@ title).
 
 ### `POST /activity` — create the Task
 
-Body: `{ accountId, opportunityId?, contactId?, values: { ActivityPurpose__c, Type, Description, ActivityDate } }`
+Body: `{ accountId, opportunityId?, contactId?, values: { ActivityPurpose__c, Type, Description, Request_Approval_from_Manager__c, ActivityDate } }`
 
 1. Verify the token, get the rep's session, and load the same form definition.
 2. Reject any field that isn't on the form. Check each value: picklist values must be in the list, dates must be valid,

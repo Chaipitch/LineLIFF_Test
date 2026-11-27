@@ -43,7 +43,7 @@ private class SalesReportActivityControllerTest {
 
     Assert.areEqual(200, RestContext.response.statusCode, 'OK');
     List<Object> fields = (List<Object>) responseJson().get('fields');
-    Assert.areEqual(4, fields.size(), 'Field set members');
+    Assert.areEqual(5, fields.size(), 'Field set members');
   }
 
   @IsTest

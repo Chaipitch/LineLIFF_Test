@@ -79,7 +79,8 @@ private class SalesReportActivityServiceTest {
         'Type',
         'ActivityDate',
         'ActivityPurpose__c',
-        'Description'
+        'Description',
+        'Request_Approval_from_Manager__c'
       },
       byName.keySet(),
       'Field set members, no server fields'
@@ -93,6 +94,15 @@ private class SalesReportActivityServiceTest {
     Assert.areEqual('textarea', byName.get('Description').type, 'Type');
     Assert.areEqual(32000, byName.get('Description').maxLength, 'Length');
     Assert.areEqual('date', byName.get('ActivityDate').type, 'Date input');
+    Assert.areEqual(
+      'boolean',
+      byName.get('Request_Approval_from_Manager__c').type,
+      'Checkbox'
+    );
+    Assert.isFalse(
+      byName.get('Request_Approval_from_Manager__c').required,
+      'Optional checkbox'
+    );
     Assert.areEqual(2, byName.get('Type').options.size(), 'Picklist values');
     Assert.areEqual(
       'Customer Visit',
@@ -106,6 +116,7 @@ private class SalesReportActivityServiceTest {
     Map<String, Object> infos = SalesReportTestFactory.taskFieldInfos();
     infos.remove('Description');
     infos.remove('ActivityPurpose__c');
+    infos.remove('Request_Approval_from_Manager__c');
     ((Map<String, Object>) infos.get('Type')).put('createable', false);
     SalesReportHttpMock mock = SalesReportTestFactory.taskApiMock(
       SalesReportTestFactory.taskObjectInfoBody(infos),

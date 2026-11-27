@@ -159,6 +159,12 @@ public with sharing class SalesReportTestFactory {
         false,
         255
       ),
+      'Request_Approval_from_Manager__c' => fieldInfo(
+        'Boolean',
+        'Request Approval from Manager',
+        false,
+        0
+      ),
       'Status' => fieldInfo('Picklist', 'Status', true, 255),
       'Priority' => fieldInfo('Picklist', 'Priority', true, 20),
       'OwnerId' => fieldInfo('Reference', 'Assigned To', true, 18)

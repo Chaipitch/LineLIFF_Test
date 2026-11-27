@@ -66,7 +66,7 @@ Salesforce user."*
    Accounts you can see in Salesforce appear. Tapped the wrong one? Tap **Change**.
 3. **Related To**: pick one of the Account's Opportunities — or leave *— Account only —* to log it on the Account.
 4. **Name** (optional): pick the contact you met, from the Account's Contacts.
-5. Fill in the fields — **Activity Purpose**, **Type**, **Description** and **Date**. Fields marked **\*** are required.
+5. Fill in the fields — **Activity Purpose**, **Type**, **Description**, **Request Approval from Manager** (tick it if your manager should approve this activity) and **Date**. Fields marked **\*** are required.
    - The date can be today, in the past or in the future. A past or today's date is saved as **Completed**; a future
      date is saved as a planned (**Open**) activity.
 6. Tap **Save**. You see *"Activity saved: <Type> – <Account>"* and, below it, everything you saved so you can check
