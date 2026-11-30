@@ -2,11 +2,10 @@
 private class SalesReportActivityFileServiceTest {
   private static final String TASK_ID = '00T000000000001EAA';
 
-  @TestSetup
-  static void attachmentsOn() {
-    insert new SalesReport_Settings__c(
-      SetupOwnerId = UserInfo.getOrganizationId(),
-      Attachments_Enabled__c = true
+  /** Attachments switched on; called first in every test (in-memory settings do not survive a @TestSetup, D-61). */
+  private static void attachmentsOn() {
+    SalesReportTestFactory.settings(
+      new Map<String, Object>{ 'Attachments_Enabled__c' => true }
     );
   }
 
@@ -34,6 +33,7 @@ private class SalesReportActivityFileServiceTest {
 
   @IsTest
   static void photoIsUploadedToTheTaskAsTheRep() {
+    attachmentsOn();
     SalesReportHttpMock http = SalesReportTestFactory.taskFileMock(
       UserInfo.getUserId(),
       Datetime.now(),
@@ -68,6 +68,7 @@ private class SalesReportActivityFileServiceTest {
 
   @IsTest
   static void someoneElsesTaskIsRefused() {
+    attachmentsOn();
     Test.setMock(
       HttpCalloutMock.class,
       SalesReportTestFactory.taskFileMock(
@@ -91,6 +92,7 @@ private class SalesReportActivityFileServiceTest {
 
   @IsTest
   static void oldTaskIsRefused() {
+    attachmentsOn();
     Test.setMock(
       HttpCalloutMock.class,
       SalesReportTestFactory.taskFileMock(
@@ -116,6 +118,7 @@ private class SalesReportActivityFileServiceTest {
 
   @IsTest
   static void fileCountLimitIsKept() {
+    attachmentsOn();
     Test.setMock(
       HttpCalloutMock.class,
       SalesReportTestFactory.taskFileMock(
@@ -138,6 +141,7 @@ private class SalesReportActivityFileServiceTest {
 
   @IsTest
   static void inputIsCheckedBeforeAnyCallout() {
+    attachmentsOn();
     SalesReportSettingsService.maxFileSizeMb = 1;
     SalesReportHttpMock http = SalesReportTestFactory.taskFileMock(
       UserInfo.getUserId(),
@@ -172,6 +176,7 @@ private class SalesReportActivityFileServiceTest {
 
   @IsTest
   static void fileNamesAreCleaned() {
+    attachmentsOn();
     Assert.areEqual(
       'IMG 1.JPG',
       SalesReportActivityFileService.cleanName('C:\\fakepath/IMG \u0007 1.JPG'),
@@ -189,9 +194,8 @@ private class SalesReportActivityFileServiceTest {
 
   @IsTest
   static void switchedOffRefusesUploads() {
-    SalesReport_Settings__c settings = SalesReport_Settings__c.getOrgDefaults();
-    settings.Attachments_Enabled__c = false;
-    update settings;
+    attachmentsOn();
+    SalesReportSettingsService.cached.Attachments_Enabled__c = false;
     SalesReportHttpMock http = SalesReportTestFactory.taskFileMock(
       UserInfo.getUserId(),
       Datetime.now(),

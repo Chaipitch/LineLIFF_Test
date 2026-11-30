@@ -147,9 +147,8 @@ private class SalesReportConnectionControllerTest {
 
   @IsTest
   static void linkedRepGetsSalesforceNameWithoutApiCall() {
-    SalesReport_Settings__c settings = SalesReportTestFactory.settings();
+    SalesReport_Setting__mdt settings = SalesReportTestFactory.settings();
     settings.Eca_Consumer_Key__c = 'test-consumer-key';
-    update settings;
     User rep = SalesReportTestFactory.rep('api', true);
     SalesReportTestFactory.link(
       SalesReportTestFactory.LINE_USER_ID,

@@ -26,7 +26,7 @@ the things a namespace does **not** separate (URLs, Sites, shared standard objec
 | Permission sets | `LINE_Admin`, `LINE_Chat_User`, `LINE_Webhook_Guest` | `SalesReport_User`, `SalesReport_Admin` | No |
 | Tabs / app | `LINE Admin`, `LINE Conversations`, `LINE OA Configurations` | `Sales Report LINE Links`, `Sales Report Logs` | No — distinct labels so admins can't confuse them. |
 | Remote sites | `tsthlineoa__LINE_API`, `tsthlineoa__LINE_API_DATA` (+ an unpackaged `LINE_Messaging_API`) | `SalesReport_LINE_API` | No — two remote sites for the same URL are allowed; we depend on none of theirs (D-10). |
-| Custom settings / labels | `tsthlineoa__LINE_Settings__c`, `tsthlineoa__LINE_*` labels | `SalesReport_Settings__c`, `SalesReport_*` labels | No |
+| Custom settings / labels | `tsthlineoa__LINE_Settings__c`, `tsthlineoa__LINE_*` labels | `SalesReport_Setting__mdt` (custom metadata, D-61), `SalesReport_*` labels | No |
 | Static resources | `tsthlineoa__qrcode` | `SalesReport_LiffApp` | No |
 | Platform Cache | none (package `pkgviz` uses 3 MB; `mitoco` partition 0 MB) | `SalesReportCache`, 1 MB org cache: rate-limit counters (D-50, D-51) | No — own partition |
 | LINE OA / channels | Each rep's own OA, registered as `LINE_OA_Configuration__c`, with LINE Connect's webhook | Separate "Sales Reporting" OA, **not** registered in LINE Connect, no webhook (`LINE-SETUP.md` §2) | No, as long as nobody registers our OA in LINE Connect. |

@@ -411,11 +411,9 @@ private class SalesReportLinkServiceTest {
       SalesReportLinkService.isExpired(tenDaysOld),
       'Default 30 days'
     );
-    insert new SalesReport_Settings__c(
-      SetupOwnerId = UserInfo.getOrganizationId(),
-      Relogin_Days__c = 7
+    SalesReportTestFactory.settings(
+      new Map<String, Object>{ 'Relogin_Days__c' => 7 }
     );
-    SalesReportSettingsService.cached = null;
     Assert.isTrue(SalesReportLinkService.isExpired(tenDaysOld), '7 days');
     Assert.isTrue(
       SalesReportLinkService.isExpired(new SalesReport_Line_Link__c()),

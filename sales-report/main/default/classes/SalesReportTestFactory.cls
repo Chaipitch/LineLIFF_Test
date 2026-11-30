@@ -9,18 +9,28 @@ public with sharing class SalesReportTestFactory {
   public static final String DISPLAY_NAME = 'Test Rep';
   public static final String ID_TOKEN = 'header.payload.signature';
 
-  public static SalesReport_Settings__c settings(String logLevel) {
-    SalesReport_Settings__c s = new SalesReport_Settings__c(
-      SetupOwnerId = UserInfo.getOrganizationId(),
+  /** The settings the code reads in this test (custom metadata in memory, D-61); change its fields directly. */
+  public static SalesReport_Setting__mdt settings(String logLevel) {
+    SalesReport_Setting__mdt s = new SalesReport_Setting__mdt(
       Line_Login_Channel_Id__c = CHANNEL_ID,
       Liff_Id__c = LIFF_ID,
       Log_Level__c = logLevel
     );
-    insert s;
+    SalesReportSettingsService.cached = s;
     return s;
   }
 
-  public static SalesReport_Settings__c settings() {
+  /** Only the given fields set (others blank, as with no record). */
+  public static SalesReport_Setting__mdt settings(Map<String, Object> values) {
+    SalesReport_Setting__mdt s = new SalesReport_Setting__mdt();
+    for (String field : values.keySet()) {
+      s.put(field, values.get(field));
+    }
+    SalesReportSettingsService.cached = s;
+    return s;
+  }
+
+  public static SalesReport_Setting__mdt settings() {
     return settings('DEBUG');
   }
 

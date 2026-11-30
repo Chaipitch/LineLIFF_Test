@@ -19,10 +19,9 @@ private class SalesReportActivityFileControllerTest {
 
   @IsTest
   static void linkedRepAttachesAFile() {
-    SalesReport_Settings__c settings = SalesReportTestFactory.settings();
+    SalesReport_Setting__mdt settings = SalesReportTestFactory.settings();
     settings.Eca_Consumer_Key__c = 'test-consumer-key';
     settings.Attachments_Enabled__c = true;
-    update settings;
     User rep = SalesReportTestFactory.rep('files', true);
     SalesReportTestFactory.link(
       SalesReportTestFactory.LINE_USER_ID,

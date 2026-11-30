@@ -14,9 +14,8 @@ private class SalesReportSessionCalloutServiceTest {
   }
 
   private static void consumerKey() {
-    insert new SalesReport_Settings__c(
-      SetupOwnerId = UserInfo.getOrganizationId(),
-      Eca_Consumer_Key__c = 'test-consumer-key'
+    SalesReportTestFactory.settings(
+      new Map<String, Object>{ 'Eca_Consumer_Key__c' => 'test-consumer-key' }
     );
   }
 
@@ -190,11 +189,12 @@ private class SalesReportSessionCalloutServiceTest {
 
   @IsTest
   static void unknownCertificateFailsCleanly() {
-    insert new SalesReport_Settings__c(
-      SetupOwnerId = UserInfo.getOrganizationId(),
-      Eca_Consumer_Key__c = 'test-consumer-key',
-      Jwt_Certificate_Name__c = 'No_Such_Certificate_' +
+    SalesReportTestFactory.settings(
+      new Map<String, Object>{
+        'Eca_Consumer_Key__c' => 'test-consumer-key',
+        'Jwt_Certificate_Name__c' => 'No_Such_Certificate_' +
         Crypto.getRandomInteger()
+      }
     );
     SalesReport_Line_Link__c link = activeLink(
       SalesReportTestFactory.rep('cert', true).Id

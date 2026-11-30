@@ -1,6 +1,7 @@
 /**
- * Single reader of SalesReport_Settings__c (org defaults). The setting holds only what differs per environment or what
- * an admin switches (D-48, D-49): LINE Login channel ID, LIFF ID, External Client App consumer key, certificate name,
+ * Single reader of the Sales Report Setting custom metadata record named Default (SalesReport_Setting__mdt, D-61; was
+ * the custom setting SalesReport_Settings__c). It holds only what differs per environment or what an admin switches
+ * (D-48, D-49): LINE Login channel ID, LIFF ID, External Client App consumer key, certificate name,
  * the Attachments switch and the log level / retention. Everything else is a fixed value below (tests may change the
  * @TestVisible ones). Blank fields fall back to the defaults.
  */
@@ -38,7 +39,7 @@ public with sharing class SalesReportSettingsService {
   static Integer requestsPerMinute = 60;
 
   @TestVisible
-  private static SalesReport_Settings__c cached;
+  private static SalesReport_Setting__mdt cached;
 
   public static String lineLoginChannelId() {
     return trimToNull(settings().Line_Login_Channel_Id__c);
@@ -118,11 +119,17 @@ public with sharing class SalesReportSettingsService {
     return level == null ? DEFAULT_LOG_LEVEL : level.toUpperCase();
   }
 
-  private static SalesReport_Settings__c settings() {
+  public static final String RECORD_NAME = 'Default';
+
+  /** The Default record; none (or a test) = every field blank, so the defaults above apply. */
+  private static SalesReport_Setting__mdt settings() {
     if (cached == null) {
-      cached = SalesReport_Settings__c.getOrgDefaults();
+      // Tests never read the org's record (custom metadata is visible to tests): each test sets cached itself.
+      cached = Test.isRunningTest()
+        ? null
+        : SalesReport_Setting__mdt.getInstance(RECORD_NAME);
       if (cached == null) {
-        cached = new SalesReport_Settings__c();
+        cached = new SalesReport_Setting__mdt();
       }
     }
     return cached;

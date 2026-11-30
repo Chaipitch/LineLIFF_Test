@@ -102,7 +102,8 @@ same check-only validation. After the first deploy to a new org, schedule the ni
 **What it is for.** One settings record that tells the program which LINE app and Salesforce app to trust, plus a few
 switches. Changing a value here takes effect immediately — no developer needed. Nothing in it is secret.
 
-Setup → Custom Settings → **Sales Report Settings** → Manage → **Edit** (org default):
+Setup → Custom Metadata Types → **Sales Report Setting** → Manage Records → **Default** → **Edit**
+(create it with **New**, Label and Name `Default`, if it does not exist; D-61):
 
 | Field | What it does | Value |
 |---|---|---|
@@ -386,7 +387,7 @@ the rest are edits to the front-end source, followed by a rebuild and a deploy o
 | A field's label (e.g. "Due Date Only" → "Date") | Object Manager → the field → Edit the label | Next open |
 | Which fields are required | The Task / Opportunity **page layout** of the reps' profile, or *Required* in the field set (D-31) | Next open |
 | Picklist values (Activity Type, Stage) | Object Manager → the field → Values | Next open |
-| Attachments on/off, log level | Custom Settings → **Sales Report Settings** (Part C). Limits (files, sizes, search length, rate limit, stages) are fixed in code (D-48) | Immediately |
+| Attachments on/off, log level | Custom Metadata Types → **Sales Report Setting** → Default (Part C). Limits (files, sizes, search length, rate limit, stages) are fixed in code (D-48) | Immediately |
 
 ### J2. Where the code lives
 

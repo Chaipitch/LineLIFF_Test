@@ -78,7 +78,8 @@ sf project deploy validate -o <prod-alias> --source-dir sales-report --test-leve
 
 ## 5. Sales Report Settings (Setup, H)
 
-Setup → Custom Settings → **Sales Report Settings** → Manage → **New** (org default). Only 7 fields (D-48, D-49):
+Setup → Custom Metadata Types → **Sales Report Setting** → Manage Records → **New**, Label and Name **Default** (D-61; the
+record is not deployed with the code). Blank fields use the code defaults:
 
 | Field | Production value |
 |---|---|
@@ -89,6 +90,7 @@ Setup → Custom Settings → **Sales Report Settings** → Manage → **New** (
 | Attachments Enabled | as decided in step 0 |
 | Log Level | `WARN` |
 | Log Retention (days) | blank (= 30) |
+| Re-login (days) | blank (= 30, D-58) |
 
 ## 6. Org configuration (Setup, H)
 

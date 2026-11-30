@@ -61,7 +61,7 @@ Each class has a `.cls` and `.cls-meta.xml`; each non-test class has a `<Class>T
 | `SalesReportActivityFileController` | Controller | `POST /salesreport/v1/activity/files` (one file, raw bytes) | L5b | Done |
 | `SalesReportActivityFileService` | Service | Attach a file to the rep's own recent Task as the rep; count/size/type limits, name cleaning | L5b | Done |
 | `SalesReportActivityService` | Service | Form from field set + UI API as the rep; Task create, Subject/Status rules, input checks | L5a | Done |
-| `SalesReportSettingsService` | Service | Only reader of `SalesReport_Settings__c` | L2 | Done |
+| `SalesReportSettingsService` | Service | Only reader of `SalesReport_Setting__mdt` (record Default; was `SalesReport_Settings__c`, D-61) | L2 | Done |
 | `SalesReportLogService` | Service | Buffered logging, `flush()`, never throws | L2 | Done |
 | `SalesReportFeatureService` (+ test) | Service | Optional features per rep: Opportunity read access from profile and permission sets, system mode, no API call (G1) | D-59 | Done |
 | `SalesReportRateLimitService` | Service | Per-LINE-user rate limit, counter in Platform Cache (D-51; was a custom object, D-36) | L7, D-51 | Done |
@@ -120,7 +120,7 @@ One folder per object: `<Object>.object-meta.xml`, `fields/<Field>.field-meta.xm
 | `SalesReport_Link_Code__c` | `Code_Hash__c`, `Line_User_Id__c`, `Line_Display_Name__c`, `Expires_At__c`, `Used_At__c`, `Used_By__c` | No tab (layout auto-generated) | L3 | Done |
 | `SalesReport_Log__c` | `Level__c`, `Source__c`, `Message__c`, `Request_Id__c`, `User__c`, `Line_User_Ref__c` | Tab + list views "All", "Errors today" (layout auto-generated) | L2 | Done |
 | `SalesReport_Rate_Limit__c` | (was `Key__c`, `Window_Start__c`, `Request_Count__c`) | Replaced by Platform Cache (D-51) | L7 | **Removed 2026-11-04** (deleted from `dev5`) |
-| `SalesReport_Settings__c` (hierarchy custom setting) | `Line_Login_Channel_Id__c`, `Liff_Id__c`, `Eca_Consumer_Key__c`, `Jwt_Certificate_Name__c`, `Attachments_Enabled__c`, `Log_Level__c`, `Log_Retention_Days__c`, `Relogin_Days__c` (8 fields; 10 others deleted 2026-11-04, D-48/D-49; `Relogin_Days__c` added D-58) | — | L2–L7, trimmed D-48/D-49 | Done |
+| `SalesReport_Setting__mdt` (custom metadata type, D-61; was hierarchy custom setting `SalesReport_Settings__c`) | `Line_Login_Channel_Id__c`, `Liff_Id__c`, `Eca_Consumer_Key__c`, `Jwt_Certificate_Name__c`, `Attachments_Enabled__c`, `Log_Level__c`, `Log_Retention_Days__c`, `Relogin_Days__c` (8 fields; 10 others deleted 2026-11-04, D-48/D-49; `Relogin_Days__c` added D-58) | — | L2–L7, trimmed D-48/D-49 | Done |
 
 No fields are added to standard objects. Standard fields read/written as the rep: `DATA-DICTIONARY.md` §3.
 
@@ -155,8 +155,8 @@ No fields are added to standard objects. Standard fields read/written as the rep
 | Platform Cache partition allocation | `SalesReportCache` | Setup → Platform Cache | L7 | Not allocated — no free capacity; not needed (D-36) |
 | Scheduled job | "Sales Report cleanup" (nightly 02:00) | Setup → Scheduled Jobs; created with `scripts/apex/schedule-cleanup.apex` | L7 | Done in `dev5` (by Claude, 2026-10-30) |
 | Settings value | *Update Opportunity Enabled* = off | Setup → Custom Settings → Sales Report Settings | L5c | Field removed 2026-11-04: Update Opportunity always on (D-49) |
-| Settings value | *Attachments Enabled* = on | Setup → Custom Settings → Sales Report Settings | L5b | On since 2026-11-04 (off 2026-11-02 – 11-04) |
-| Settings values | `SalesReport_Settings__c` org defaults | Setup → Custom Settings | L2–L3 | [HUMAN] — done |
+| Settings value | *Attachments Enabled* = on | Setup → Custom Metadata Types → Sales Report Setting → Default | L5b | On since 2026-11-04 (off 2026-11-02 – 11-04) |
+| Settings values | `SalesReport_Setting__mdt` record Default (D-61; were `SalesReport_Settings__c` org defaults) | Setup → Custom Metadata Types | L2–L3 | [HUMAN] — done |
 | LINE OA, Messaging API channel, LINE Login channel | "Sales Reporting" | LINE consoles (`LINE-SETUP.md`) | L1 | [HUMAN] — done |
 | LIFF app, rich menu | "Sales Reporting" | LINE Developers Console / OA Manager | L2 | [HUMAN] — done |
 

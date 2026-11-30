@@ -5,9 +5,9 @@
     <description
   >When checked, reps can attach photos and files to Log Activity in LINE (up to 5 files of 4 MB each: jpg, jpeg, png, pdf). Unchecked (default) hides the attachment section and the server refuses uploads.</description>
     <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
     <inlineHelpText
   >Check to let reps attach photos and files to activities logged from LINE.</inlineHelpText>
     <label>Attachments Enabled</label>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

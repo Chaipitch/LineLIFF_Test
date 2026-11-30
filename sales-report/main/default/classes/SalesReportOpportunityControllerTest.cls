@@ -7,9 +7,8 @@ private class SalesReportOpportunityControllerTest {
   }
 
   private static void linkedRep() {
-    SalesReport_Settings__c settings = SalesReportTestFactory.settings();
+    SalesReport_Setting__mdt settings = SalesReportTestFactory.settings();
     settings.Eca_Consumer_Key__c = 'test-consumer-key';
-    update settings;
     SalesReportTestFactory.link(
       SalesReportTestFactory.LINE_USER_ID,
       SalesReportTestFactory.rep('api', true).Id,

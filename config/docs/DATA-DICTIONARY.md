@@ -86,10 +86,12 @@ minimum), so entries expire on their own — no cleanup job. Written by `SalesRe
 each request. If the cache is unavailable or drops an entry, that request is not limited (fails open); the problem is
 logged as WARN.
 
-## 2. Custom setting — `SalesReport_Settings__c`
+## 2. Custom metadata type — `SalesReport_Setting__mdt` (D-61)
 
-Hierarchy custom setting; values read **only** by `SalesReportSettingsService`, which also holds the code defaults
-used when a field is blank. Edited by admins in Setup → Custom Settings ([HUMAN]).
+Custom metadata type *Sales Report Setting*, one record named **Default** (was the hierarchy custom setting
+`SalesReport_Settings__c` until 2026-11-30). Values read **only** by `SalesReportSettingsService`, which also holds the
+code defaults used when a field is blank or there is no record. Edited by admins in Setup → Custom Metadata Types → **Sales Report Setting** → Manage Records → **Default** ([HUMAN]).
+Does not count toward the custom object limit. No record is in the repository.
 
 > Visibility "Protected" only has effect inside a managed package. Unpackaged, admins with "View Setup and Configuration"
 > can read these values — so **no secrets are stored here** (none of the fields below is a secret).
@@ -308,7 +310,7 @@ All other classes: `with sharing`; queries/DML on business data happen through t
 | Permitted users | Admin approved users are pre-authorized → permission set `SalesReport_User` |
 | IP relaxation | Relax IP restrictions (callouts come from Salesforce IPs) |
 | Session / refresh-token policy | Defaults kept; tokens are never stored (D-16), so they don't matter here |
-| Value sent back | Consumer key → `SalesReport_Settings__c.Eca_Consumer_Key__c` (consumer secret not needed, never sent) |
+| Value sent back | Consumer key → `SalesReport_Setting__mdt.Eca_Consumer_Key__c` (record Default) (consumer secret not needed, never sent) |
 
 ## 8. Other org components
 
