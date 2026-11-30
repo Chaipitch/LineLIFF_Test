@@ -109,4 +109,28 @@ private class SalesReportSettingsServiceTest {
       'Capped'
     );
   }
+
+  @IsTest
+  static void reloginDaysFollowSettingsWithinBounds() {
+    Assert.areEqual(
+      SalesReportSettingsService.DEFAULT_RELOGIN_DAYS,
+      SalesReportSettingsService.reloginDays(),
+      'Default 30 days'
+    );
+    SalesReport_Settings__c settings = new SalesReport_Settings__c(
+      SetupOwnerId = UserInfo.getOrganizationId(),
+      Relogin_Days__c = 7
+    );
+    insert settings;
+    SalesReportSettingsService.cached = null;
+    Assert.areEqual(7, SalesReportSettingsService.reloginDays(), 'Set');
+    settings.Relogin_Days__c = 999;
+    update settings;
+    SalesReportSettingsService.cached = null;
+    Assert.areEqual(
+      SalesReportSettingsService.MAX_RELOGIN_DAYS,
+      SalesReportSettingsService.reloginDays(),
+      'Capped'
+    );
+  }
 }

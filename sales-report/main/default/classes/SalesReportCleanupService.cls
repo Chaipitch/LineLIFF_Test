@@ -1,6 +1,7 @@
 /**
  * Nightly housekeeping (L7), scheduled with schedule(): ends Active links whose User may no longer have a session
- * (deactivated, lost Sales Report Access, or now an admin: the same gate as every request, TA review L7, D-57),
+ * (deactivated, lost Sales Report Access, or now an admin: the same gate as every request, TA review L7, D-57) or
+ * that are older than Re-login (days) (L6, D-58),
  * deletes one-time link codes a day after they expired, logs older than Log Retention (days). Up to MAX_ROWS rows of each kind per run (rate-limit counters live in Platform
  * Cache and expire on their own, D-51);
  * anything left over goes the next night.
@@ -65,7 +66,7 @@ public without sharing class SalesReportCleanupService implements Schedulable {
   @TestVisible
   static Integer endLinksWithoutAccess() {
     List<SalesReport_Line_Link__c> links = [
-      SELECT Id, User__c
+      SELECT Id, User__c, Linked_At__c
       FROM SalesReport_Line_Link__c
       WHERE Status__c = :SalesReportLinkService.STATUS_ACTIVE
       WITH SYSTEM_MODE
@@ -86,6 +87,9 @@ public without sharing class SalesReportCleanupService implements Schedulable {
       String problem = link.User__c == null
         ? SalesReportSessionCalloutService.PROBLEM_INACTIVE
         : problems.get(link.User__c);
+      if (problem == null && SalesReportLinkService.isExpired(link)) {
+        problem = SalesReportLinkService.REASON_RELOGIN;
+      }
       if (problem == null) {
         continue;
       }
@@ -97,7 +101,9 @@ public without sharing class SalesReportCleanupService implements Schedulable {
           Unlink_Reason__c = problem ==
             SalesReportSessionCalloutService.PROBLEM_INACTIVE
             ? SalesReportLinkService.REASON_DEACTIVATED
-            : SalesReportLinkService.REASON_ACCESS_REMOVED
+            : problem == SalesReportLinkService.REASON_RELOGIN
+                ? SalesReportLinkService.REASON_RELOGIN
+                : SalesReportLinkService.REASON_ACCESS_REMOVED
         )
       );
     }

@@ -52,7 +52,7 @@ apply the corrections in §3.
 | C8 | §4.5.4 / Figure 5 "User-mode access where applicable" | User mode. | Stronger: every Account / Task / Opportunity / file read or write goes through the org's REST API **as the rep** (JWT bearer, D-02), so sharing, CRUD, FLS, validation rules and "Created By" are Salesforce's own. System mode is used only for the feature's own objects, each with a written justification (`DATA-DICTIONARY.md` §5.3). |
 | C9 | §6.2 | Log level "FATAL". | Levels are ERROR, WARN, INFO, DEBUG. Unexpected exceptions are logged as ERROR. |
 | C10 | §6.3 | "Source__c naming include:" (blank). | `Class.method` of the entry point, e.g. `SalesReportConnectionController.getConnection`, `SalesReportActivityController.create`, `SalesReportOpportunityController.save`, `SalesReportLinkPageController.confirm`, `SalesReportCleanupService`. |
-| C11 | §4.4.2 | "If the Salesforce session is expired … require re-authentication." | No Salesforce session is stored: a fresh session for the rep is issued per request (D-16). Re-authentication happens when the link ends (revoked, or the Salesforce user deactivated). If the rep loses the *Sales Report User* permission set, requests are refused until it is restored. |
+| C11 | §4.4.2 | "If the Salesforce session is expired … require re-authentication." | No Salesforce session is stored: a fresh session for the rep is issued per request (D-16). Re-authentication happens when the link ends (revoked, the Salesforce user deactivated, or **30 days after linking**, setting *Re-login (days)*, D-58). If the rep loses the *Sales Report User* permission set, requests are refused until it is restored. |
 
 ## 4. Not covered by the document (please add)
 

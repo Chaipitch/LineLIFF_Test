@@ -366,4 +366,60 @@ private class SalesReportLinkServiceTest {
     Assert.isNull(row.Active_Line_Key__c, 'LINE key released');
     Assert.isNotNull(row.Unlinked_At__c, 'End date');
   }
+
+  @IsTest
+  static void linkOlderThanReloginDaysIsUnlinkedOnAccess() {
+    User rep = SalesReportTestFactory.rep('old', true);
+    SalesReport_Line_Link__c old = SalesReportTestFactory.link(
+      LINE_A,
+      rep.Id,
+      SalesReportLinkService.STATUS_ACTIVE
+    );
+    Datetime linkedAt = Datetime.now()
+      .addDays(-SalesReportSettingsService.reloginDays() - 1);
+    Database.update(
+      new SalesReport_Line_Link__c(Id = old.Id, Linked_At__c = linkedAt),
+      AccessLevel.SYSTEM_MODE
+    );
+
+    Test.startTest();
+    SalesReport_Line_Link__c link = new SalesReportLinkService()
+      .findActiveLink(LINE_A);
+    Test.stopTest();
+
+    Assert.isNull(link, 'Expired link no longer counts');
+    SalesReport_Line_Link__c row = links()[0];
+    Assert.areEqual(
+      SalesReportLinkService.STATUS_UNLINKED,
+      row.Status__c,
+      'Unlinked'
+    );
+    Assert.areEqual(
+      SalesReportLinkService.REASON_RELOGIN,
+      row.Unlink_Reason__c,
+      'Reason'
+    );
+    Assert.isNull(row.Active_Line_Key__c, 'LINE key released for relinking');
+  }
+
+  @IsTest
+  static void expiryFollowsTheSetting() {
+    SalesReport_Line_Link__c tenDaysOld = new SalesReport_Line_Link__c(
+      Linked_At__c = Datetime.now().addDays(-10)
+    );
+    Assert.isFalse(
+      SalesReportLinkService.isExpired(tenDaysOld),
+      'Default 30 days'
+    );
+    insert new SalesReport_Settings__c(
+      SetupOwnerId = UserInfo.getOrganizationId(),
+      Relogin_Days__c = 7
+    );
+    SalesReportSettingsService.cached = null;
+    Assert.isTrue(SalesReportLinkService.isExpired(tenDaysOld), '7 days');
+    Assert.isTrue(
+      SalesReportLinkService.isExpired(new SalesReport_Line_Link__c()),
+      'No Linked At = expired'
+    );
+  }
 }

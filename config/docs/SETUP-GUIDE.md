@@ -113,6 +113,7 @@ Setup → Custom Settings → **Sales Report Settings** → Manage → **Edit** 
 | Attachments Enabled | Lets reps attach photos/files to Log Activity | **Ticked** (on since 2026-11-04) |
 | Log Level | How much the program writes to the log | `WARN` (`INFO`/`DEBUG` only while investigating) |
 | Log Retention (days) | How long logs are kept before the nightly cleanup deletes them | Blank = 30 |
+| Re-login (days) | How many days a LINE link lasts before the rep must log in to Salesforce again (D-58) | Blank = 30 |
 
 **Status:** all set in `dev5` (2026-10-29; Attachments Enabled ticked again 2026-11-04). Since 2026-11-04 the setting has only
 these seven fields (D-48, D-49); limits such as search size, attachment size and the rate limit are fixed in code.
@@ -300,7 +301,8 @@ Create, then:
   minute before seeing "Too many requests. Please wait a minute". *Why:* stops a stuck phone or a misuse from flooding
   Salesforce. Normal use (search, save, a few photos) stays far below 60.
 - **Nightly cleanup (L7).** Scheduled job *Sales Report cleanup* (Setup → Scheduled Jobs) runs every night at 02:00 and
-  ends Active links whose user was deactivated, lost *Sales Report Access* or has admin-level permissions (D-57),
+  ends Active links whose user was deactivated, lost *Sales Report Access* or has admin-level permissions (D-57) or
+  that are older than *Re-login (days)* (D-58),
   deletes used-up one-time codes, logs older than *Log Retention (days)* (blank = 30). Rate-limit counters live in Platform Cache and expire
   on their own (D-51).
   *Why:* keeps temporary data from piling up. In a new org (e.g. production) schedule it once:

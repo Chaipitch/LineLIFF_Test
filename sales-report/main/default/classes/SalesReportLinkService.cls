@@ -13,6 +13,7 @@ public without sharing class SalesReportLinkService {
   public static final String STATUS_REVOKED = 'Revoked';
   public static final String REASON_DEACTIVATED = 'User deactivated';
   public static final String REASON_ACCESS_REMOVED = 'Access removed';
+  public static final String REASON_RELOGIN = 'Re-login required';
   public static final String LINK_PAGE = 'SalesReport_Link';
   @TestVisible
   static final Integer MAX_CODE_LENGTH = 100;
@@ -224,7 +225,7 @@ public without sharing class SalesReportLinkService {
 
   /**
    * The active link of a LINE user, with its User's name, username and status; null when there is none. A link
-   * whose User was deactivated is unlinked here (DML), so callers must make their callouts after this call only when
+   * whose User was deactivated, or that is older than Re-login (days), is unlinked here (DML), so callers must make their callouts after this call only when
    * a link is returned.
    */
   public SalesReport_Line_Link__c findActiveLink(String lineUserId) {
@@ -250,19 +251,33 @@ public without sharing class SalesReportLinkService {
       return null;
     }
     SalesReport_Line_Link__c link = rows[0];
-    if (link.User__c == null || link.User__r.IsActive != true) {
+    String reason = link.User__c == null ||
+      link.User__r.IsActive != true
+      ? REASON_DEACTIVATED
+      : isExpired(link) ? REASON_RELOGIN : null;
+    if (reason != null) {
       Database.update(
         new SalesReport_Line_Link__c(
           Id = link.Id,
           Status__c = STATUS_UNLINKED,
           Unlinked_At__c = Datetime.now(),
-          Unlink_Reason__c = REASON_DEACTIVATED
+          Unlink_Reason__c = reason
         ),
         AccessLevel.SYSTEM_MODE
       );
       return null;
     }
     return link;
+  }
+
+  /** Oldest Linked At that is still valid: links from before it need a new Salesforce login (L6, D-58). */
+  public static Datetime reloginCutoff() {
+    return Datetime.now().addDays(-SalesReportSettingsService.reloginDays());
+  }
+
+  /** True when the rep's Salesforce login for this link is older than Re-login (days); no Linked At = expired. */
+  public static Boolean isExpired(SalesReport_Line_Link__c link) {
+    return link.Linked_At__c == null || link.Linked_At__c < reloginCutoff();
   }
 
   @TestVisible

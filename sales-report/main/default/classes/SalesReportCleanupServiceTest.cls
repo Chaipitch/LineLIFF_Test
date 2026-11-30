@@ -110,6 +110,20 @@ private class SalesReportCleanupServiceTest {
       gone.Id,
       SalesReportLinkService.STATUS_ACTIVE
     );
+    User old = SalesReportTestFactory.rep('old', true);
+    SalesReport_Line_Link__c expired = SalesReportTestFactory.link(
+      'U' + '4'.repeat(32),
+      old.Id,
+      SalesReportLinkService.STATUS_ACTIVE
+    );
+    Database.update(
+      new SalesReport_Line_Link__c(
+        Id = expired.Id,
+        Linked_At__c = Datetime.now()
+          .addDays(-SalesReportSettingsService.reloginDays() - 1)
+      ),
+      AccessLevel.SYSTEM_MODE
+    );
     System.runAs(new User(Id = UserInfo.getUserId())) {
       update new User(Id = gone.Id, IsActive = false);
     }
@@ -118,7 +132,7 @@ private class SalesReportCleanupServiceTest {
     Map<String, Integer> result = new SalesReportCleanupService().run();
     Test.stopTest();
 
-    Assert.areEqual(2, result.get('linksEnded'), 'Two links ended');
+    Assert.areEqual(3, result.get('linksEnded'), 'Three links ended');
     Map<Id, SalesReport_Line_Link__c> links = new Map<Id, SalesReport_Line_Link__c>(
       [
         SELECT Id, Status__c, Unlink_Reason__c, Active_Line_Key__c
@@ -148,6 +162,11 @@ private class SalesReportCleanupServiceTest {
       SalesReportLinkService.REASON_DEACTIVATED,
       links.get(deactivated.Id).Unlink_Reason__c,
       'Deactivated'
+    );
+    Assert.areEqual(
+      SalesReportLinkService.REASON_RELOGIN,
+      links.get(expired.Id).Unlink_Reason__c,
+      'Older than Re-login (days)'
     );
   }
 }

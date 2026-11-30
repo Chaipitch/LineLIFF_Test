@@ -39,8 +39,9 @@ The first time you tap a button, Sales Report needs to know who you are in Sales
    <your name>?* Check that both names are yours, then tap **Connect**.
 5. LINE opens again on the form you chose. Done.
 
-You **never need to log in again** after this — not even when you restart your phone. Only if your administrator
-disconnects you, or your Salesforce user changes, will LINE ask you to log in once more.
+You don't need to log in again for **30 days** — not even when you restart your phone. After 30 days, or if your
+administrator disconnects you or your Salesforce user changes, LINE shows **Connect Salesforce** again: log in once more
+the same way (steps 1–5). This keeps your Salesforce data safe if your phone or LINE account is lost.
 
 **Good to know**
 

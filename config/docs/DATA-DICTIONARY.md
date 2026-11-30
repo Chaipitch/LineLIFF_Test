@@ -36,7 +36,7 @@ Every custom field gets a **Description** (for admins) and, where users see it, 
 | `Active_Line_Key__c` | Active LINE Key | Text(64) | No | Unique (case-sensitive) | — | `Line_User_Id__c` while Active, blank once ended; set by the trigger. Enforces **one active link per LINE account** (D-44). Read-only on the layout. |
 | `Linked_At__c` | Linked At | Date/Time | Yes | — | — | When the link page completed. |
 | `Unlinked_At__c` | Unlinked At | Date/Time | No | — | — | Filled by the trigger when a link ends. |
-| `Unlink_Reason__c` | Unlink Reason | Picklist (restricted): `Revoked by admin`, `Admin`, `User deactivated`, `Relinked to another User`, `Replaced by new LINE account`, `Access removed` | No | — | — | Default when ending: Revoked → `Revoked by admin`, Unlinked by hand → `Admin`. The nightly cleanup sets `User deactivated` or `Access removed` (no Sales Report Access, or admin-level permissions, D-57). The last two values are only on links ended before D-44 ("latest wins"). |
+| `Unlink_Reason__c` | Unlink Reason | Picklist (restricted): `Revoked by admin`, `Admin`, `User deactivated`, `Relinked to another User`, `Replaced by new LINE account`, `Access removed`, `Re-login required` | No | — | — | Default when ending: Revoked → `Revoked by admin`, Unlinked by hand → `Admin`. The nightly cleanup sets `User deactivated` or `Access removed` (no Sales Report Access, or admin-level permissions, D-57); a link older than *Re-login (days)* gets `Re-login required` (D-58). The last two values are only on links ended before D-44 ("latest wins"). |
 | `Line_Display_Name__c` | LINE Display Name | Text(255) | No | — | — | LINE display name at linking time (verified token), so admins can recognise the account. |
 | `Unlinked_By__c` | Unlinked By | Lookup(User) | No | — | — | Admin who ended the link (filled by the trigger); blank for automatic unlinks by the Site guest. |
 
@@ -103,6 +103,7 @@ used when a field is blank. Edited by admins in Setup → Custom Settings ([HUMA
 | `Attachments_Enabled__c` | Attachments Enabled | Checkbox | false | L5b | On in `dev5` since 2026-11-04 (was off 2026-11-02 – 11-04). Unticked: attachment section hidden in LINE and uploads refused (403). |
 | `Log_Level__c` | Log Level | Text(10) | `WARN` | L2 | `ERROR`/`WARN`/`INFO`/`DEBUG`. |
 | `Log_Retention_Days__c` | Log Retention (days) | Number(3,0) | 30 | L7 | Used by the nightly cleanup; capped at 365. |
+| `Relogin_Days__c` | Re-login (days) | Number(3,0) | 30 | D-58 | A link ends this many days after *Linked At*; the rep logs in to Salesforce again. Between 1 and 365. |
 
 Update Opportunity has no switch: it is always on (D-49). Fixed values (D-48): link code 5 min; search from 2 characters, 10 Accounts; attachments 5 files × 4 MB, jpg/jpeg/png/pdf; 60 requests per LINE user per minute; all active stages (incl. closed, D-52). Changing one is a code change in `SalesReportSettingsService`. There is no kill switch any more: to stop the feature for everyone, deactivate the Site `SalesReport_Site`.
 

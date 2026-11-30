@@ -118,7 +118,7 @@ One folder per object: `<Object>.object-meta.xml`, `fields/<Field>.field-meta.xm
 | `SalesReport_Link_Code__c` | `Code_Hash__c`, `Line_User_Id__c`, `Line_Display_Name__c`, `Expires_At__c`, `Used_At__c`, `Used_By__c` | No tab (layout auto-generated) | L3 | Done |
 | `SalesReport_Log__c` | `Level__c`, `Source__c`, `Message__c`, `Request_Id__c`, `User__c`, `Line_User_Ref__c` | Tab + list views "All", "Errors today" (layout auto-generated) | L2 | Done |
 | `SalesReport_Rate_Limit__c` | (was `Key__c`, `Window_Start__c`, `Request_Count__c`) | Replaced by Platform Cache (D-51) | L7 | **Removed 2026-11-04** (deleted from `dev5`) |
-| `SalesReport_Settings__c` (hierarchy custom setting) | `Line_Login_Channel_Id__c`, `Liff_Id__c`, `Eca_Consumer_Key__c`, `Jwt_Certificate_Name__c`, `Attachments_Enabled__c`, `Log_Level__c`, `Log_Retention_Days__c` (7 fields; 10 others deleted 2026-11-04, D-48/D-49) | — | L2–L7, trimmed D-48/D-49 | Done |
+| `SalesReport_Settings__c` (hierarchy custom setting) | `Line_Login_Channel_Id__c`, `Liff_Id__c`, `Eca_Consumer_Key__c`, `Jwt_Certificate_Name__c`, `Attachments_Enabled__c`, `Log_Level__c`, `Log_Retention_Days__c`, `Relogin_Days__c` (8 fields; 10 others deleted 2026-11-04, D-48/D-49; `Relogin_Days__c` added D-58) | — | L2–L7, trimmed D-48/D-49 | Done |
 
 No fields are added to standard objects. Standard fields read/written as the rep: `DATA-DICTIONARY.md` §3.
 

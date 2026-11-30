@@ -24,6 +24,8 @@
         >false</default><label>Replaced by new LINE account</label></value>
             <value><fullName>Access removed</fullName><default
         >false</default><label>Access removed</label></value>
+            <value><fullName>Re-login required</fullName><default
+        >false</default><label>Re-login required</label></value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

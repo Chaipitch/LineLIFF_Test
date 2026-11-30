@@ -11,6 +11,10 @@ public with sharing class SalesReportSettingsService {
   static final Integer DEFAULT_LOG_RETENTION_DAYS = 30;
   @TestVisible
   static final Integer MAX_LOG_RETENTION_DAYS = 365;
+  @TestVisible
+  static final Integer DEFAULT_RELOGIN_DAYS = 30;
+  @TestVisible
+  static final Integer MAX_RELOGIN_DAYS = 365;
   /** Fixed values (were settings until D-48). */
   @TestVisible
   static Integer linkCodeTtl = 5;
@@ -89,6 +93,15 @@ public with sharing class SalesReportSettingsService {
   /** Requests per LINE user per minute. */
   public static Integer rateLimitPerMinute() {
     return requestsPerMinute;
+  }
+
+  /** Days a link lasts before the rep must log in to Salesforce again (L6, D-58); blank = DEFAULT_RELOGIN_DAYS. */
+  public static Integer reloginDays() {
+    Decimal days = settings().Relogin_Days__c;
+    if (days == null || days < 1) {
+      return DEFAULT_RELOGIN_DAYS;
+    }
+    return Math.min(days.intValue(), MAX_RELOGIN_DAYS);
   }
 
   /** Days logs are kept, between 1 and MAX_LOG_RETENTION_DAYS; blank = DEFAULT_LOG_RETENTION_DAYS. */

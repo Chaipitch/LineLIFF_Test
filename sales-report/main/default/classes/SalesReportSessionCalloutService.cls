@@ -5,7 +5,7 @@
  *
  * Session gate (TA review L4, L7, L8; D-57): this class is the only code that signs a JWT, and the signing is private.
  * Its one entry point, accessTokenFor(link), first checks on every request that
- * - the link is Active and belongs to a User,
+ * - the link is Active, belongs to a User and is younger than Re-login (days) (L6, D-58),
  * - the User is active,
  * - the User has the Sales Report Access custom permission (granted by Sales Report User), and
  * - the User has no admin-level permission (ADMIN_PERMISSIONS, from the profile or any permission set).
@@ -54,6 +54,13 @@ public without sharing class SalesReportSessionCalloutService {
         SalesReportException.NOT_LINKED,
         403,
         'This LINE account is not connected to Salesforce.'
+      );
+    }
+    if (SalesReportLinkService.isExpired(link)) {
+      throw SalesReportException.of(
+        SalesReportException.NOT_LINKED,
+        403,
+        'The link is older than Re-login (days); the rep must log in to Salesforce again.'
       );
     }
     String problem = problems(new Set<Id>{ link.User__c }).get(link.User__c);

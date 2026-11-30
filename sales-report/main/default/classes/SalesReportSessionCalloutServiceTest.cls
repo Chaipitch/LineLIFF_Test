@@ -7,7 +7,7 @@ private class SalesReportSessionCalloutServiceTest {
       SalesReportLinkService.STATUS_ACTIVE
     );
     return [
-      SELECT Id, Status__c, User__c
+      SELECT Id, Status__c, User__c, Linked_At__c
       FROM SalesReport_Line_Link__c
       WHERE Id = :link.Id
     ];
@@ -138,7 +138,8 @@ private class SalesReportSessionCalloutServiceTest {
     // Not inserted: the running user may hold a real active link in the org (unique Active User Key).
     SalesReport_Line_Link__c link = new SalesReport_Line_Link__c(
       User__c = UserInfo.getUserId(),
-      Status__c = SalesReportLinkService.STATUS_ACTIVE
+      Status__c = SalesReportLinkService.STATUS_ACTIVE,
+      Linked_At__c = Datetime.now()
     );
     SalesReportSessionCalloutService.testAccessToken = 'never-used';
 
@@ -227,5 +228,21 @@ private class SalesReportSessionCalloutServiceTest {
       SalesReportSessionCalloutService.tokenEndpoint(),
       'Own My Domain'
     );
+  }
+
+  @IsTest
+  static void expiredLinkIsNotLinked() {
+    consumerKey();
+    SalesReport_Line_Link__c link = activeLink(
+      SalesReportTestFactory.rep('old', true).Id
+    );
+    link.Linked_At__c = Datetime.now()
+      .addDays(-SalesReportSettingsService.reloginDays() - 1);
+    SalesReportSessionCalloutService.testAccessToken = 'never-used';
+
+    SalesReportException e = exchangeExpectingFailure(link);
+
+    Assert.areEqual(SalesReportException.NOT_LINKED, e.code, 'Re-login');
+    Assert.isTrue(e.getMessage().contains('Re-login'), e.getMessage());
   }
 }
