@@ -57,8 +57,8 @@ Salesforce request ID — the same as `Request_Id__c` on the Sales Report Log en
 **Steps:**
 1. Verify the LINE token, which gives the LINE user ID and display name.
 2. Look up the active link for that LINE user. If the linked Salesforce user was deactivated, the link is ended here.
-3. If linked: run the JWT exchange as the rep and call `/services/oauth2/userinfo` as them. This also proves the "act as
-   the rep" setup works for this user.
+3. If linked: run the session gate and the JWT exchange as the rep (proves the "act as the rep" setup works for this
+   user) and take the name from the linked User. No API call (D-60; was `/services/oauth2/userinfo`).
 
 **Returns:** `{ linked, lineDisplayName, salesforceUserName, opportunityEnabled }`. The page then shows the form, or the Connect screen if
 `linked` is false. `opportunityEnabled` (linked only) is false when the rep can't read Opportunity (D-59): the page then hides Update Opportunity.

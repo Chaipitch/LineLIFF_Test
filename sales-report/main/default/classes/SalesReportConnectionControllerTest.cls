@@ -146,23 +146,19 @@ private class SalesReportConnectionControllerTest {
   }
 
   @IsTest
-  static void linkedRepGetsSalesforceNameThroughOwnSession() {
+  static void linkedRepGetsSalesforceNameWithoutApiCall() {
     SalesReport_Settings__c settings = SalesReportTestFactory.settings();
     settings.Eca_Consumer_Key__c = 'test-consumer-key';
     update settings;
+    User rep = SalesReportTestFactory.rep('api', true);
     SalesReportTestFactory.link(
       SalesReportTestFactory.LINE_USER_ID,
-      SalesReportTestFactory.rep('api', true).Id,
+      rep.Id,
       SalesReportLinkService.STATUS_ACTIVE
     );
     SalesReportSessionCalloutService.testAccessToken = 'session-token';
     SalesReportHttpMock mock = new SalesReportHttpMock(500, '{}')
-      .route('api.line.me', 200, SalesReportTestFactory.verifyBody())
-      .route(
-        SalesReportOrgApiCalloutService.USER_INFO_PATH,
-        200,
-        '{"name":"Rep From Session"}'
-      );
+      .route('api.line.me', 200, SalesReportTestFactory.verifyBody());
     Test.setMock(HttpCalloutMock.class, mock);
     SalesReportTestFactory.restRequest(
       SalesReportIdentityService.TOKEN_HEADER,
@@ -176,15 +172,11 @@ private class SalesReportConnectionControllerTest {
     Assert.areEqual(200, RestContext.response.statusCode, 'OK');
     Map<String, Object> body = responseJson();
     Assert.areEqual(true, body.get('linked'), 'Linked');
+    Assert.areEqual(rep.Name, body.get('salesforceUserName'), 'Linked User');
     Assert.areEqual(
-      'Rep From Session',
-      body.get('salesforceUserName'),
-      'Name read as the rep'
-    );
-    Assert.areEqual(
-      'Bearer session-token',
-      mock.lastRequest.getHeader('Authorization'),
-      'Org API called with the rep session'
+      1,
+      mock.requests.size(),
+      'Only the LINE verify call (D-60)'
     );
   }
 

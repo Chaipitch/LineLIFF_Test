@@ -297,6 +297,11 @@ public with sharing class SalesReportTestFactory {
       .route('/ui-api/object-info/Task', 200, objectInfoBody)
       .route('/ui-api/layout/Task', 200, layoutBody)
       .route(
+        '/ui-api/record-defaults/create/Task',
+        200,
+        recordDefaultsBody('Task', objectInfoBody, layoutBody)
+      )
+      .route(
         '/ui-api/object-info/Task/picklist-values/',
         200,
         taskPicklistsBody()
@@ -311,6 +316,25 @@ public with sharing class SalesReportTestFactory {
         201,
         '{"id":"00T000000000001EAA","success":true,"errors":[]}'
       );
+  }
+
+  /** UI API record-defaults: the object info and the Create layout in one response (D-60). */
+  public static String recordDefaultsBody(
+    String objectName,
+    String objectInfoBody,
+    String layoutBody
+  ) {
+    return JSON.serialize(
+      new Map<String, Object>{
+        'objectInfos' => new Map<String, Object>{
+          objectName => JSON.deserializeUntyped(objectInfoBody)
+        },
+        'layout' => JSON.deserializeUntyped(layoutBody),
+        'record' => new Map<String, Object>{
+          'fields' => new Map<String, Object>()
+        }
+      }
+    );
   }
 
   public static SalesReportHttpMock taskApiMock() {

@@ -108,25 +108,37 @@ public with sharing class SalesReportFormService {
       );
     }
 
-    Map<String, Object> objectInfo = api.uiApi('object-info/' + objectName);
+    // New records: one record-defaults call returns the object info and the Create layout of the rep's default record
+    // type (TerraSky review G3, D-60: 2 API calls instead of 3; checked in dev5 to equal the separate calls).
+    Map<String, Object> objectInfo;
+    Map<String, Object> layout;
+    if (purpose == SalesReportFormService.Purpose.NEW_RECORD) {
+      Map<String, Object> defaults = api.uiApi(
+        'record-defaults/create/' + objectName
+      );
+      objectInfo = (Map<String, Object>) ((Map<String, Object>) defaults.get(
+          'objectInfos'
+        ))
+        .get(objectName);
+      layout = (Map<String, Object>) defaults.get('layout');
+    } else {
+      objectInfo = api.uiApi('object-info/' + objectName);
+    }
     objectLabel = (String) objectInfo.get('label');
     fieldInfos = (Map<String, Object>) objectInfo.get('fields');
     String recordTypeId = (String) objectInfo.get('defaultRecordTypeId');
     if (String.isBlank(recordTypeId)) {
       recordTypeId = MASTER_RECORD_TYPE_ID;
     }
-    readLayout(
-      api.uiApi(
+    if (layout == null) {
+      layout = api.uiApi(
         'layout/' +
           objectName +
-          '?mode=' +
-          (purpose == SalesReportFormService.Purpose.NEW_RECORD
-            ? 'Create'
-            : 'Edit') +
-          '&layoutType=Full&recordTypeId=' +
+          '?mode=Edit&layoutType=Full&recordTypeId=' +
           recordTypeId
-      )
-    );
+      );
+    }
+    readLayout(layout);
     picklists = (Map<String, Object>) api.uiApi(
         'object-info/' + objectName + '/picklist-values/' + recordTypeId
       )

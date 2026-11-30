@@ -303,7 +303,7 @@ All other classes: `with sharing`; queries/DML on business data happen through t
 |---|---|
 | Distribution | Local |
 | OAuth | Enabled; callback URL `https://login.salesforce.com/services/oauth2/success` (unused by the JWT flow, but required) |
-| OAuth scopes | `api`, `id` (for `/services/oauth2/userinfo`) and `refresh_token` (required by Salesforce for the JWT bearer flow; no refresh token is issued) |
+| OAuth scopes | `api`, `id` and `refresh_token` (required by Salesforce for the JWT bearer flow; no refresh token is issued). Since D-60 the app no longer calls `/services/oauth2/userinfo`, so `id` can be removed; `refresh_token` once a `dev5` test confirms it (D-57) |
 | Flow enablement | **JWT Bearer Flow** on; certificate = public cert of `SalesReport_JWT_Signing` |
 | Permitted users | Admin approved users are pre-authorized → permission set `SalesReport_User` |
 | IP relaxation | Relax IP restrictions (callouts come from Salesforce IPs) |
