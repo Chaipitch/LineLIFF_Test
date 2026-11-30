@@ -152,7 +152,7 @@ private class SalesReportConnectionControllerTest {
     update settings;
     SalesReportTestFactory.link(
       SalesReportTestFactory.LINE_USER_ID,
-      UserInfo.getUserId(),
+      SalesReportTestFactory.rep('api', true).Id,
       SalesReportLinkService.STATUS_ACTIVE
     );
     SalesReportSessionCalloutService.testAccessToken = 'session-token';
@@ -193,7 +193,7 @@ private class SalesReportConnectionControllerTest {
     SalesReportTestFactory.settings('WARN');
     SalesReportTestFactory.link(
       SalesReportTestFactory.LINE_USER_ID,
-      UserInfo.getUserId(),
+      SalesReportTestFactory.rep('api', true).Id,
       SalesReportLinkService.STATUS_ACTIVE
     );
     Test.setMock(

@@ -23,19 +23,16 @@ private class SalesReportActivityFileControllerTest {
     settings.Eca_Consumer_Key__c = 'test-consumer-key';
     settings.Attachments_Enabled__c = true;
     update settings;
+    User rep = SalesReportTestFactory.rep('files', true);
     SalesReportTestFactory.link(
       SalesReportTestFactory.LINE_USER_ID,
-      UserInfo.getUserId(),
+      rep.Id,
       SalesReportLinkService.STATUS_ACTIVE
     );
     SalesReportSessionCalloutService.testAccessToken = 'session-token';
     Test.setMock(
       HttpCalloutMock.class,
-      SalesReportTestFactory.taskFileMock(
-        UserInfo.getUserId(),
-        Datetime.now(),
-        0
-      )
+      SalesReportTestFactory.taskFileMock(rep.Id, Datetime.now(), 0)
     );
     request(
       new Map<String, String>{

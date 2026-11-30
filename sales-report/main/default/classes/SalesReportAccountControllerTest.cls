@@ -22,7 +22,7 @@ private class SalesReportAccountControllerTest {
     update settings;
     SalesReportTestFactory.link(
       SalesReportTestFactory.LINE_USER_ID,
-      UserInfo.getUserId(),
+      SalesReportTestFactory.rep('api', true).Id,
       SalesReportLinkService.STATUS_ACTIVE
     );
     SalesReportSessionCalloutService.testAccessToken = 'session-token';

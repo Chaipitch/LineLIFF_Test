@@ -21,7 +21,7 @@ global with sharing class SalesReportConnectionController {
         .findActiveLink(identity.sub);
       if (link != null) {
         String accessToken = new SalesReportSessionCalloutService()
-          .accessTokenFor(link.User__r.Username);
+          .accessTokenFor(link);
         Map<String, Object> userInfo = new SalesReportOrgApiCalloutService(
             accessToken
           )

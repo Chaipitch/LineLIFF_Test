@@ -1,9 +1,30 @@
 @IsTest
 private class SalesReportSessionCalloutServiceTest {
-  private static SalesReportException exchangeExpectingFailure() {
+  private static SalesReport_Line_Link__c activeLink(Id userId) {
+    SalesReport_Line_Link__c link = SalesReportTestFactory.link(
+      SalesReportTestFactory.LINE_USER_ID,
+      userId,
+      SalesReportLinkService.STATUS_ACTIVE
+    );
+    return [
+      SELECT Id, Status__c, User__c
+      FROM SalesReport_Line_Link__c
+      WHERE Id = :link.Id
+    ];
+  }
+
+  private static void consumerKey() {
+    insert new SalesReport_Settings__c(
+      SetupOwnerId = UserInfo.getOrganizationId(),
+      Eca_Consumer_Key__c = 'test-consumer-key'
+    );
+  }
+
+  private static SalesReportException exchangeExpectingFailure(
+    SalesReport_Line_Link__c link
+  ) {
     try {
-      new SalesReportSessionCalloutService()
-        .accessTokenFor(UserInfo.getUserName());
+      new SalesReportSessionCalloutService().accessTokenFor(link);
     } catch (SalesReportException e) {
       return e;
     }
@@ -11,12 +32,24 @@ private class SalesReportSessionCalloutServiceTest {
     return null;
   }
 
+  private static Boolean runningUserIsAdmin() {
+    return [
+      SELECT PermissionsModifyAllData
+      FROM Profile
+      WHERE Id = :UserInfo.getProfileId()
+    ]
+    .PermissionsModifyAllData;
+  }
+
   @IsTest
   static void missingConsumerKeyIsConfigError() {
     SalesReportTestFactory.settings();
+    SalesReport_Line_Link__c link = activeLink(
+      SalesReportTestFactory.rep('key', true).Id
+    );
     SalesReportSessionCalloutService.testAccessToken = 'never-used';
 
-    SalesReportException e = exchangeExpectingFailure();
+    SalesReportException e = exchangeExpectingFailure(link);
 
     Assert.areEqual(
       SalesReportException.CONFIG_MISSING,
@@ -27,17 +60,131 @@ private class SalesReportSessionCalloutServiceTest {
   }
 
   @IsTest
-  static void testTokenIsReturnedWhenConfigured() {
-    insert new SalesReport_Settings__c(
-      SetupOwnerId = UserInfo.getOrganizationId(),
-      Eca_Consumer_Key__c = 'test-consumer-key'
+  static void repWithAccessGetsToken() {
+    consumerKey();
+    SalesReport_Line_Link__c link = activeLink(
+      SalesReportTestFactory.rep('ok', true).Id
     );
     SalesReportSessionCalloutService.testAccessToken = 'session-token';
 
-    String token = new SalesReportSessionCalloutService()
-      .accessTokenFor(UserInfo.getUserName());
+    String token = new SalesReportSessionCalloutService().accessTokenFor(link);
 
     Assert.areEqual('session-token', token, 'Token for the rep');
+  }
+
+  @IsTest
+  static void missingOrEndedLinkIsNotLinked() {
+    consumerKey();
+    SalesReportSessionCalloutService.testAccessToken = 'never-used';
+    SalesReport_Line_Link__c ended = new SalesReport_Line_Link__c(
+      User__c = SalesReportTestFactory.rep('ended', true).Id,
+      Status__c = SalesReportLinkService.STATUS_REVOKED
+    );
+
+    Assert.areEqual(
+      SalesReportException.NOT_LINKED,
+      exchangeExpectingFailure(null).code,
+      'No link'
+    );
+    Assert.areEqual(
+      SalesReportException.NOT_LINKED,
+      exchangeExpectingFailure(ended).code,
+      'Ended link'
+    );
+  }
+
+  @IsTest
+  static void repWithoutAccessPermissionIsRefused() {
+    consumerKey();
+    SalesReport_Line_Link__c link = activeLink(
+      SalesReportTestFactory.rep('none', false).Id
+    );
+    SalesReportSessionCalloutService.testAccessToken = 'never-used';
+
+    SalesReportException e = exchangeExpectingFailure(link);
+
+    Assert.areEqual(
+      SalesReportException.NOT_AUTHORIZED,
+      e.code,
+      'No Sales Report Access'
+    );
+    Assert.areEqual(403, e.statusCode, 'Status');
+  }
+
+  @IsTest
+  static void inactiveRepIsNotLinked() {
+    consumerKey();
+    User rep = SalesReportTestFactory.rep('gone', true);
+    SalesReport_Line_Link__c link = activeLink(rep.Id);
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      update new User(Id = rep.Id, IsActive = false);
+    }
+    SalesReportSessionCalloutService.testAccessToken = 'never-used';
+
+    Assert.areEqual(
+      SalesReportException.NOT_LINKED,
+      exchangeExpectingFailure(link).code,
+      'Deactivated user'
+    );
+  }
+
+  @IsTest
+  static void adminIsRefused() {
+    // The test runs as an admin (deploy user); without one there is nothing to check here.
+    if (!runningUserIsAdmin()) {
+      return;
+    }
+    consumerKey();
+    // Not inserted: the running user may hold a real active link in the org (unique Active User Key).
+    SalesReport_Line_Link__c link = new SalesReport_Line_Link__c(
+      User__c = UserInfo.getUserId(),
+      Status__c = SalesReportLinkService.STATUS_ACTIVE
+    );
+    SalesReportSessionCalloutService.testAccessToken = 'never-used';
+
+    SalesReportException e = exchangeExpectingFailure(link);
+
+    Assert.areEqual(
+      SalesReportSessionCalloutService.PROBLEM_ADMIN,
+      SalesReportSessionCalloutService.problems(
+          new Set<Id>{ UserInfo.getUserId() }
+        )
+        .get(UserInfo.getUserId()),
+      'Admin found by the bulk check too'
+    );
+
+    Assert.areEqual(SalesReportException.NOT_AUTHORIZED, e.code, 'Admin');
+    Assert.isTrue(e.getMessage().contains('admin'), e.getMessage());
+  }
+
+  @IsTest
+  static void problemsCoverManyUsersAtOnce() {
+    User ok = SalesReportTestFactory.rep('ok', true);
+    User none = SalesReportTestFactory.rep('none', false);
+    User gone = SalesReportTestFactory.rep('gone', true);
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      update new User(Id = gone.Id, IsActive = false);
+    }
+
+    Map<Id, String> problems = SalesReportSessionCalloutService.problems(
+      new Set<Id>{ ok.Id, none.Id, gone.Id }
+    );
+
+    Assert.isFalse(problems.containsKey(ok.Id), 'Rep with access passes');
+    Assert.areEqual(
+      SalesReportSessionCalloutService.PROBLEM_NO_ACCESS,
+      problems.get(none.Id),
+      'No permission'
+    );
+    Assert.areEqual(
+      SalesReportSessionCalloutService.PROBLEM_INACTIVE,
+      problems.get(gone.Id),
+      'Inactive'
+    );
+    Assert.isTrue(
+      SalesReportSessionCalloutService.problems(new Set<Id>()).isEmpty(),
+      'Nothing to check'
+    );
   }
 
   @IsTest
@@ -48,12 +195,15 @@ private class SalesReportSessionCalloutServiceTest {
       Jwt_Certificate_Name__c = 'No_Such_Certificate_' +
         Crypto.getRandomInteger()
     );
+    SalesReport_Line_Link__c link = activeLink(
+      SalesReportTestFactory.rep('cert', true).Id
+    );
     Test.setMock(
       HttpCalloutMock.class,
       new SalesReportHttpMock(400, '{"error":"invalid_grant"}')
     );
 
-    SalesReportException e = exchangeExpectingFailure();
+    SalesReportException e = exchangeExpectingFailure(link);
 
     Assert.isTrue(
       e.code == SalesReportException.CONFIG_MISSING ||

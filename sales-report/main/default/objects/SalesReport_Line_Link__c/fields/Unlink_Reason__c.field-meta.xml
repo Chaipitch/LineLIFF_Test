@@ -22,6 +22,8 @@
         >false</default><label>Relinked to another User</label></value>
             <value><fullName>Replaced by new LINE account</fullName><default
         >false</default><label>Replaced by new LINE account</label></value>
+            <value><fullName>Access removed</fullName><default
+        >false</default><label>Access removed</label></value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

@@ -12,6 +12,7 @@ public without sharing class SalesReportLinkService {
   public static final String STATUS_UNLINKED = 'Unlinked';
   public static final String STATUS_REVOKED = 'Revoked';
   public static final String REASON_DEACTIVATED = 'User deactivated';
+  public static final String REASON_ACCESS_REMOVED = 'Access removed';
   public static final String LINK_PAGE = 'SalesReport_Link';
   @TestVisible
   static final Integer MAX_CODE_LENGTH = 100;
@@ -233,6 +234,8 @@ public without sharing class SalesReportLinkService {
     List<SalesReport_Line_Link__c> rows = [
       SELECT
         Id,
+        Status__c,
+        Linked_At__c,
         User__c,
         User__r.Name,
         User__r.Username,

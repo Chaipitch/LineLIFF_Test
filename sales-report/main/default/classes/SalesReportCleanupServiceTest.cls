@@ -82,6 +82,72 @@ private class SalesReportCleanupServiceTest {
     Map<String, Integer> deleted = new SalesReportCleanupService().run();
     Assert.areEqual(0, deleted.get('linkCodes'), 'Codes');
     Assert.areEqual(0, deleted.get('logs'), 'Logs');
-    Assert.areEqual(2, deleted.size(), 'Only codes and logs (counters expire in the cache)');
+    Assert.areEqual(0, deleted.get('linksEnded'), 'Links');
+    Assert.areEqual(
+      3,
+      deleted.size(),
+      'Links, codes and logs (counters expire in the cache)'
+    );
+  }
+
+  @IsTest
+  static void endsLinksOfUsersWhoLostAccess() {
+    User ok = SalesReportTestFactory.rep('ok', true);
+    User none = SalesReportTestFactory.rep('none', false);
+    User gone = SalesReportTestFactory.rep('gone', true);
+    SalesReport_Line_Link__c keep = SalesReportTestFactory.link(
+      'U' + '1'.repeat(32),
+      ok.Id,
+      SalesReportLinkService.STATUS_ACTIVE
+    );
+    SalesReport_Line_Link__c noAccess = SalesReportTestFactory.link(
+      'U' + '2'.repeat(32),
+      none.Id,
+      SalesReportLinkService.STATUS_ACTIVE
+    );
+    SalesReport_Line_Link__c deactivated = SalesReportTestFactory.link(
+      'U' + '3'.repeat(32),
+      gone.Id,
+      SalesReportLinkService.STATUS_ACTIVE
+    );
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      update new User(Id = gone.Id, IsActive = false);
+    }
+
+    Test.startTest();
+    Map<String, Integer> result = new SalesReportCleanupService().run();
+    Test.stopTest();
+
+    Assert.areEqual(2, result.get('linksEnded'), 'Two links ended');
+    Map<Id, SalesReport_Line_Link__c> links = new Map<Id, SalesReport_Line_Link__c>(
+      [
+        SELECT Id, Status__c, Unlink_Reason__c, Active_Line_Key__c
+        FROM SalesReport_Line_Link__c
+      ]
+    );
+    Assert.areEqual(
+      SalesReportLinkService.STATUS_ACTIVE,
+      links.get(keep.Id).Status__c,
+      'Rep with access keeps the link'
+    );
+    Assert.areEqual(
+      SalesReportLinkService.STATUS_UNLINKED,
+      links.get(noAccess.Id).Status__c,
+      'Ended automatically'
+    );
+    Assert.areEqual(
+      SalesReportLinkService.REASON_ACCESS_REMOVED,
+      links.get(noAccess.Id).Unlink_Reason__c,
+      'Reason'
+    );
+    Assert.isNull(
+      links.get(noAccess.Id).Active_Line_Key__c,
+      'Key cleared by the trigger'
+    );
+    Assert.areEqual(
+      SalesReportLinkService.REASON_DEACTIVATED,
+      links.get(deactivated.Id).Unlink_Reason__c,
+      'Deactivated'
+    );
   }
 }

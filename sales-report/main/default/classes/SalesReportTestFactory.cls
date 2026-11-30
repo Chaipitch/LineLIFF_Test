@@ -78,12 +78,15 @@ public with sharing class SalesReportTestFactory {
     return data;
   }
 
-  /** A rep with the running user's profile (no profile names, P2), optionally with the Sales Report User set. */
+  /**
+   * A rep on a non-admin profile (no profile names, P2), optionally with the Sales Report User set. Admins never get a
+   * session (D-57), so reps must not share the running test user's (admin) profile.
+   */
   public static User rep(String tag, Boolean withSalesReportAccess) {
     String unique =
       tag + String.valueOf(Crypto.getRandomInteger()).replace('-', '');
     User u = new User(
-      ProfileId = UserInfo.getProfileId(),
+      ProfileId = repProfileId(),
       LastName = 'Rep ' + tag,
       Alias = ('sr' + tag).left(8),
       Email = unique + '@example.invalid',
@@ -110,6 +113,48 @@ public with sharing class SalesReportTestFactory {
       }
     }
     return [SELECT Id, Name, Username, IsActive FROM User WHERE Id = :u.Id];
+  }
+
+  private static Id cachedRepProfileId;
+
+  /** A standard-user profile without admin-level permissions whose licence has the most free seats. */
+  public static Id repProfileId() {
+    if (cachedRepProfileId != null) {
+      return cachedRepProfileId;
+    }
+    Map<Id, Integer> freeSeats = new Map<Id, Integer>();
+    for (UserLicense license : [
+      SELECT Id, TotalLicenses, UsedLicenses
+      FROM UserLicense
+      WHERE Status = 'Active'
+    ]) {
+      freeSeats.put(license.Id, license.TotalLicenses - license.UsedLicenses);
+    }
+    Integer best = 0;
+    for (Profile p : [
+      SELECT Id, UserLicenseId
+      FROM Profile
+      WHERE
+        UserType = 'Standard'
+        AND PermissionsModifyAllData = FALSE
+        AND PermissionsViewAllData = FALSE
+        AND PermissionsCustomizeApplication = FALSE
+        AND PermissionsManageUsers = FALSE
+        AND PermissionsAuthorApex = FALSE
+        AND PermissionsModifyMetadata = FALSE
+      ORDER BY Name
+    ]) {
+      Integer free = freeSeats.get(p.UserLicenseId);
+      if (free != null && free > best) {
+        best = free;
+        cachedRepProfileId = p.Id;
+      }
+    }
+    Assert.isNotNull(
+      cachedRepProfileId,
+      'Needs a non-admin profile with a free licence seat'
+    );
+    return cachedRepProfileId;
   }
 
   public static SalesReport_Line_Link__c link(

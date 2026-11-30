@@ -36,7 +36,7 @@ Every custom field gets a **Description** (for admins) and, where users see it, 
 | `Active_Line_Key__c` | Active LINE Key | Text(64) | No | Unique (case-sensitive) | — | `Line_User_Id__c` while Active, blank once ended; set by the trigger. Enforces **one active link per LINE account** (D-44). Read-only on the layout. |
 | `Linked_At__c` | Linked At | Date/Time | Yes | — | — | When the link page completed. |
 | `Unlinked_At__c` | Unlinked At | Date/Time | No | — | — | Filled by the trigger when a link ends. |
-| `Unlink_Reason__c` | Unlink Reason | Picklist (restricted): `Revoked by admin`, `Admin`, `User deactivated`, `Relinked to another User`, `Replaced by new LINE account` | No | — | — | Default when ending: Revoked → `Revoked by admin`, Unlinked by hand → `Admin`. The last two values are only on links ended before D-44 ("latest wins"). |
+| `Unlink_Reason__c` | Unlink Reason | Picklist (restricted): `Revoked by admin`, `Admin`, `User deactivated`, `Relinked to another User`, `Replaced by new LINE account`, `Access removed` | No | — | — | Default when ending: Revoked → `Revoked by admin`, Unlinked by hand → `Admin`. The nightly cleanup sets `User deactivated` or `Access removed` (no Sales Report Access, or admin-level permissions, D-57). The last two values are only on links ended before D-44 ("latest wins"). |
 | `Line_Display_Name__c` | LINE Display Name | Text(255) | No | — | — | LINE display name at linking time (verified token), so admins can recognise the account. |
 | `Unlinked_By__c` | Unlinked By | Lookup(User) | No | — | — | Admin who ended the link (filled by the trigger); blank for automatic unlinks by the Site guest. |
 
