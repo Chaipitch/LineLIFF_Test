@@ -60,8 +60,8 @@ Salesforce request ID — the same as `Request_Id__c` on the Sales Report Log en
 3. If linked: run the JWT exchange as the rep and call `/services/oauth2/userinfo` as them. This also proves the "act as
    the rep" setup works for this user.
 
-**Returns:** `{ linked, lineDisplayName, salesforceUserName }`. The page then shows the form, or the Connect screen if
-`linked` is false.
+**Returns:** `{ linked, lineDisplayName, salesforceUserName, opportunityEnabled }`. The page then shows the form, or the Connect screen if
+`linked` is false. `opportunityEnabled` (linked only) is false when the rep can't read Opportunity (D-59): the page then hides Update Opportunity.
 
 ## 2. `POST /link/start` — start the one-time login
 
@@ -129,7 +129,8 @@ from this.
 
 As the rep: the Account's Opportunities (open first, max 50) for **Related To** and its Contacts (by name, max 50) for
 **Name**. Returns `{ opportunities: [ { id, name, detail } ], contacts: [ { id, name, detail } ] }` (detail = stage /
-title).
+title). A rep who can't read Opportunity gets `opportunities: []` (Opportunity is not queried) and an `opportunityId` on
+POST is refused with `INVALID_INPUT` (D-59).
 
 ### `POST /activity` — create the Task
 
@@ -226,7 +227,7 @@ the image and a short link (checked 2026-11-09); empty means "keep the saved scr
 
 **Returns:** `{ id, name, accountId }`.
 
-A rep who can't read Opportunities at all (Platform licence, D-13) gets `NO_ACCESS` (403) and a plain message in LINE.
+A rep who can't read Opportunities at all (Platform licence, D-13) gets `NO_ACCESS` (403) and a plain message in LINE, checked before any call as the rep (D-59).
 
 ---
 

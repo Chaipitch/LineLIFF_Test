@@ -17,7 +17,9 @@ global with sharing class SalesReportActivityController {
       SalesReportOrgApiCalloutService api = new SalesReportIdentityService()
         .repSession(RestContext.request);
       String accountId = RestContext.request.params.get('accountId');
-      SalesReportActivityService service = new SalesReportActivityService();
+      SalesReportActivityService service = new SalesReportActivityService(
+        SalesReportFeatureService.opportunityEnabled(api.userId)
+      );
       SalesReportRestService.ok(
         accountId == null
           ? (Object) service.form(api)
@@ -37,7 +39,9 @@ global with sharing class SalesReportActivityController {
         .repSession(RestContext.request);
       Blob body = RestContext.request.requestBody;
       SalesReportRestService.ok(
-        new SalesReportActivityService()
+        new SalesReportActivityService(
+            SalesReportFeatureService.opportunityEnabled(api.userId)
+          )
           .create(api, body == null ? null : body.toString())
       );
     } catch (Exception e) {

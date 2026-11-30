@@ -23,7 +23,7 @@ Open the Sales Reporting chat in LINE. At the bottom you see two buttons:
 | Button | What it does |
 |---|---|
 | **Log Activity** | Records a visit, call or meeting as a Salesforce activity on a customer Account |
-| **Update Opportunity** | Updates the stage, amount, PreSales engineer and next step of one of an Account's deals |
+| **Update Opportunity** | Updates the stage, amount, PreSales engineer and next step of one of an Account's deals. Only if your Salesforce user can see Opportunities; otherwise LINE says it is not available and you can still log activities |
 
 ---
 

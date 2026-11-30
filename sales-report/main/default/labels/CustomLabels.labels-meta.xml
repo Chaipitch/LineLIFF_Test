@@ -448,6 +448,15 @@
         <value>Update opportunity</value>
     </labels>
     <labels>
+        <fullName>SalesReport_Opportunity_Unavailable</fullName>
+        <categories>SalesReport</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>SalesReport_Opportunity_Unavailable</shortDescription>
+        <value
+    >Update Opportunity is not available for your Salesforce user. You can still log your activities.</value>
+    </labels>
+    <labels>
         <fullName>SalesReport_Related_Account_Only</fullName>
         <categories>SalesReport</categories>
         <language>en_US</language>

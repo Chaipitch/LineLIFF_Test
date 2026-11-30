@@ -62,6 +62,7 @@ Each class has a `.cls` and `.cls-meta.xml`; each non-test class has a `<Class>T
 | `SalesReportActivityService` | Service | Form from field set + UI API as the rep; Task create, Subject/Status rules, input checks | L5a | Done |
 | `SalesReportSettingsService` | Service | Only reader of `SalesReport_Settings__c` | L2 | Done |
 | `SalesReportLogService` | Service | Buffered logging, `flush()`, never throws | L2 | Done |
+| `SalesReportFeatureService` (+ test) | Service | Optional features per rep: Opportunity read access from profile and permission sets, system mode, no API call (G1) | D-59 | Done |
 | `SalesReportRateLimitService` | Service | Per-LINE-user rate limit, counter in Platform Cache (D-51; was a custom object, D-36) | L7, D-51 | Done |
 | `SalesReportCleanupService` | Service | Schedulable: delete expired link codes and old logs (D-37) | L7 | Done |
 | `SalesReportLineCalloutService` | CalloutService | LINE ID-token verify | L2 | Done |

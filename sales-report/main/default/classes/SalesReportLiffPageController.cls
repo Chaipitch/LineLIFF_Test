@@ -97,6 +97,7 @@ public with sharing class SalesReportLiffPageController {
       'noOpenOpportunities' => System.Label.SalesReport_No_Open_Opportunities,
       'chooseOpportunity' => System.Label.SalesReport_Choose_Opportunity,
       'opportunitySaved' => System.Label.SalesReport_Opportunity_Saved,
+      'opportunityUnavailable' => System.Label.SalesReport_Opportunity_Unavailable,
       'updateAnother' => System.Label.SalesReport_Update_Another,
       'errorNoAccess' => System.Label.SalesReport_Error_No_Access,
       'saveFailed' => System.Label.SalesReport_Save_Failed,

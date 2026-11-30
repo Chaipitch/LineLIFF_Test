@@ -103,9 +103,16 @@ function newPicker(onSelect) {
 }
 
 function showHome(me, formKey) {
+  // Update Opportunity is an add-on (G1, D-59): reps who can't read Opportunity (e.g. Platform licence) don't get it.
+  // Older servers don't send the flag: treat missing as available.
+  const opportunityEnabled = me.opportunityEnabled !== false;
   const card = el("section", "sr-card");
   card.append(el("h1", "sr-title", labels[FORMS[formKey]] || labels.menuTitle));
-  if (formKey === "activity") {
+  if (formKey === "opportunity" && !opportunityEnabled) {
+    // Opened from the rich menu, which is the same for every rep.
+    card.append(el("p", "sr-message", labels.opportunityUnavailable));
+    card.append(button(labels.activityTitle, () => showHome(me, "activity")));
+  } else if (formKey === "activity") {
     const form = createActivityForm({
       api: apiClient,
       labels,
@@ -129,9 +136,11 @@ function showHome(me, formKey) {
   } else {
     // Opened without ?form= (e.g. "Open Sales Report in LINE" after the one-time login): let the rep pick a form.
     card.append(button(labels.activityTitle, () => showHome(me, "activity")));
-    card.append(
-      button(labels.opportunityTitle, () => showHome(me, "opportunity"), true)
-    );
+    if (opportunityEnabled) {
+      card.append(
+        button(labels.opportunityTitle, () => showHome(me, "opportunity"), true)
+      );
+    }
   }
   render(identityBar(me), card);
 }

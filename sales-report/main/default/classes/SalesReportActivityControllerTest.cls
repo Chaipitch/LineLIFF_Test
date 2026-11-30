@@ -16,6 +16,7 @@ private class SalesReportActivityControllerTest {
       SalesReportLinkService.STATUS_ACTIVE
     );
     SalesReportSessionCalloutService.testAccessToken = 'session-token';
+    SalesReportFeatureService.testOpportunityEnabled = true;
   }
 
   private static RestRequest request(String method, String body) {
@@ -138,5 +139,58 @@ private class SalesReportActivityControllerTest {
     Assert.areEqual(200, RestContext.response.statusCode, 'OK');
     Assert.isTrue(responseJson().containsKey('opportunities'), 'Opportunities');
     Assert.isTrue(responseJson().containsKey('contacts'), 'Contacts');
+  }
+
+  @IsTest
+  static void repWithoutOpportunityAccessGetsContactsOnly() {
+    linkedRep();
+    SalesReportFeatureService.testOpportunityEnabled = false;
+    SalesReportHttpMock mock = SalesReportTestFactory.taskApiMock();
+    Test.setMock(HttpCalloutMock.class, mock);
+    request('GET', null).params.put('accountId', '001000000000001AAA');
+
+    Test.startTest();
+    SalesReportActivityController.form();
+    Test.stopTest();
+
+    Assert.areEqual(200, RestContext.response.statusCode, 'OK');
+    Assert.isTrue(
+      ((List<Object>) responseJson().get('opportunities')).isEmpty(),
+      'No Opportunities: the Task goes on the Account'
+    );
+    for (HttpRequest req : mock.requests) {
+      Assert.isFalse(
+        req.getEndpoint().contains('Opportunity'),
+        'Opportunity is never queried: ' + req.getEndpoint()
+      );
+    }
+  }
+
+  @IsTest
+  static void repWithoutOpportunityAccessCannotSendOpportunity() {
+    linkedRep();
+    SalesReportFeatureService.testOpportunityEnabled = false;
+    Test.setMock(HttpCalloutMock.class, SalesReportTestFactory.taskApiMock());
+    request(
+      'POST',
+      JSON.serialize(
+        new Map<String, Object>{
+          'accountId' => '001000000000001AAA',
+          'opportunityId' => '006000000000001AAA',
+          'values' => new Map<String, Object>()
+        }
+      )
+    );
+
+    Test.startTest();
+    SalesReportActivityController.create();
+    Test.stopTest();
+
+    Assert.areEqual(400, RestContext.response.statusCode, 'Refused');
+    Assert.areEqual(
+      SalesReportException.INVALID_INPUT,
+      ((Map<String, Object>) responseJson().get('error')).get('code'),
+      'On the Related To field'
+    );
   }
 }

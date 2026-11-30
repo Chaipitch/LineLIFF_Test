@@ -27,6 +27,9 @@ global with sharing class SalesReportConnectionController {
           )
           .userInfo();
         body.linked = true;
+        body.opportunityEnabled = SalesReportFeatureService.opportunityEnabled(
+          link.User__c
+        );
         body.salesforceUserName = (String) userInfo.get('name');
       }
       SalesReportRestService.ok(body);
