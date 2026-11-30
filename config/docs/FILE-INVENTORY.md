@@ -27,6 +27,7 @@ Paths are relative to the repo root; `fa/` = `sales-report/main/default/` (own p
 | `COEXISTENCE.md` | No-clash check with LINE Connect, packaging-readiness rules | L0 | Done (living) |
 | `ENVIRONMENTS.md` | Non-secret configuration values per environment (channel IDs, OA ID, LIFF ID, URLs) | L1 | Done (living) |
 | `MOCKUP-REVIEW.md` | Concept mockups vs plan: aligned items and gaps G1–G8 | L0 | Done |
+| `review/LINE_LIFF_Review_Answers.csv` | TerraSky review sheet (G1–G3, L1–L8) with the team's final answers and class / setting names | D-57–D-61 | Done |
 | `CAPACITY.md` | API calls per operation, storage and Site page views, measured in `dev5` (TerraSky review G3) | D-60 | Done |
 | `TA-REVIEW-RESPONSE.md` | Response to the BA's architecture document (TA review v1.0): conflict, gaps, corrections | L8 | Done |
 | `REST-ENDPOINTS.md` | How each Apex REST endpoint handles a request, step by step; checklist for adding one | L7 | Done (living) |
