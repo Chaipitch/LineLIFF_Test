@@ -94,6 +94,22 @@
             </p>
           </apex:outputPanel>
 
+          <apex:outputPanel layout="none" rendered="{!state == 'LOGIN_AGAIN'}">
+            <p class="sr-greeting">
+              <apex:outputText value="{!$Label.SalesReport_Link_Login_Again}" />
+            </p>
+            <p class="sr-message">
+              <apex:outputText
+                value="{!$Label.SalesReport_Link_Login_Again_Steps}"
+              />
+            </p>
+            <apex:outputLink
+              styleClass="sr-button sr-link-button"
+              value="{!logoutUrl}"
+              >{!$Label.SalesReport_Link_Log_Out}</apex:outputLink
+            >
+          </apex:outputPanel>
+
           <apex:outputPanel layout="none" rendered="{!state == 'NOT_ALLOWED'}">
             <p class="sr-message">
               <apex:outputText
