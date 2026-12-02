@@ -260,7 +260,7 @@ Save → **Download Certificate** (`.crt`, public part only — for L3-3). It ex
 | | Distribution State | **Local** | Only this org |
 | API (Enable OAuth Settings) | Enable OAuth | ✓ | |
 | | Callback URL | `https://login.salesforce.com/services/oauth2/success` | Required by the form; not used by this flow |
-| | OAuth Scopes | **api**, **id** (Access the identity URL service), **refresh_token** (Perform requests at any time) | api = read/save data as the rep; id = read the rep's name; refresh_token = Salesforce requires it for this flow even though no refresh token is issued |
+| | OAuth Scopes | **api** and **refresh_token** (Perform requests at any time) only | api = read/save data as the rep; refresh_token = Salesforce refuses the JWT bearer exchange without it (`refresh_token scope is required…`, tested in `dev5` 2026-12-02), even though no refresh token is issued. Not **id**: the app no longer calls the identity service (D-60) |
 | Flow Enablement | Enable JWT Bearer Flow | ✓ → upload the `.crt` | Accept notes stamped with our certificate |
 | Security | other options | defaults | |
 
