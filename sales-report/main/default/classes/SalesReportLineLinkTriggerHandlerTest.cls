@@ -204,4 +204,57 @@ private class SalesReportLineLinkTriggerHandlerTest {
     );
     Assert.isFalse(sameLine.isSuccess(), 'One active link per LINE account');
   }
+
+  @IsTest
+  static void automaticEndLeavesUnlinkedByBlank() {
+    SalesReport_Line_Link__c link = SalesReportTestFactory.link(
+      LINE_A,
+      UserInfo.getUserId(),
+      SalesReportLinkService.STATUS_ACTIVE
+    );
+
+    Test.startTest();
+    Database.update(
+      new SalesReport_Line_Link__c(
+        Id = link.Id,
+        Status__c = SalesReportLinkService.STATUS_UNLINKED,
+        Unlink_Reason__c = SalesReportLinkService.REASON_ACCESS_REMOVED
+      ),
+      AccessLevel.SYSTEM_MODE
+    );
+    Test.stopTest();
+
+    SalesReport_Line_Link__c row = reload(link.Id);
+    Assert.isNull(
+      row.Unlinked_By__c,
+      'Ended by the app (nightly cleanup), not by a person'
+    );
+    Assert.isNotNull(row.Unlinked_At__c, 'Unlinked at');
+    Assert.isNull(row.Active_Line_Key__c, 'LINE key cleared');
+  }
+
+  @IsTest
+  static void adminUnlinkingByHandIsRecorded() {
+    SalesReport_Line_Link__c link = SalesReportTestFactory.link(
+      LINE_A,
+      UserInfo.getUserId(),
+      SalesReportLinkService.STATUS_ACTIVE
+    );
+
+    Database.update(
+      new SalesReport_Line_Link__c(
+        Id = link.Id,
+        Status__c = SalesReportLinkService.STATUS_UNLINKED
+      ),
+      AccessLevel.SYSTEM_MODE
+    );
+
+    SalesReport_Line_Link__c row = reload(link.Id);
+    Assert.areEqual(UserInfo.getUserId(), row.Unlinked_By__c, 'Admin recorded');
+    Assert.areEqual(
+      SalesReportLineLinkTriggerHandler.REASON_ADMIN,
+      row.Unlink_Reason__c,
+      'Default reason'
+    );
+  }
 }

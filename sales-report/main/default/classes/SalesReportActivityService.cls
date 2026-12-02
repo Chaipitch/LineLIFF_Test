@@ -9,6 +9,10 @@
  * Account only, D-33), and optionally to one of the Account's Contacts ("Name"). Subject is built from Type + Account
  * name, Status follows the date (D-32), other layout-required fields take the layout's defaults, OwnerId defaults to
  * the rep.
+ *
+ * Opportunities are an add-on (TerraSky review G1, D-59): a rep who cannot read Opportunity (e.g. Platform licence)
+ * gets no Opportunities for "Related To" (the Task goes on the Account) and cannot send an opportunityId. Without
+ * this, the Opportunity query as the rep would fail and break Log Activity for those reps.
  */
 public with sharing class SalesReportActivityService {
   public static final String FORM_FIELD_SET = 'SalesReport_Activity_Form';
@@ -33,6 +37,17 @@ public with sharing class SalesReportActivityService {
     '003[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?'
   );
 
+  /** False for reps without Opportunity access (SalesReportFeatureService). */
+  private final Boolean withOpportunities;
+
+  public SalesReportActivityService() {
+    this(true);
+  }
+
+  public SalesReportActivityService(Boolean withOpportunities) {
+    this.withOpportunities = withOpportunities == true;
+  }
+
   /** The Account's Opportunities (open first) and Contacts the rep can see, for "Related To" and "Name" (D-54). */
   public SalesReportActivityRelatedData related(
     SalesReportOrgApiCalloutService api,
@@ -48,15 +63,17 @@ public with sharing class SalesReportActivityService {
     }
     SalesReportActivityRelatedData data = new SalesReportActivityRelatedData();
     // accountId matched ACCOUNT_ID above, so it is safe to inline.
-    for (
-      Object row : api.query(
-        'SELECT Id, Name, toLabel(StageName) FROM Opportunity WHERE AccountId = \'' +
-          accountId +
-          '\' ORDER BY IsClosed ASC, CloseDate ASC NULLS LAST LIMIT ' +
-          MAX_RELATED
-      )
-    ) {
-      data.opportunities.add(item((Map<String, Object>) row, 'StageName'));
+    if (withOpportunities) {
+      for (
+        Object row : api.query(
+          'SELECT Id, Name, toLabel(StageName) FROM Opportunity WHERE AccountId = \'' +
+            accountId +
+            '\' ORDER BY IsClosed ASC, CloseDate ASC NULLS LAST LIMIT ' +
+            MAX_RELATED
+        )
+      ) {
+        data.opportunities.add(item((Map<String, Object>) row, 'StageName'));
+      }
     }
     for (
       Object row : api.query(
@@ -100,6 +117,15 @@ public with sharing class SalesReportActivityService {
       'opportunityId'
     );
     String contactId = SalesReportFormService.stringOf(input, 'contactId');
+    if (!withOpportunities && String.isNotBlank(opportunityId)) {
+      String message = 'Your Salesforce user cannot link an activity to an Opportunity.';
+      throw SalesReportException.withFields(
+        SalesReportException.INVALID_INPUT,
+        400,
+        message,
+        new Map<String, String>{ 'opportunityId' => message }
+      );
+    }
 
     SalesReportFormService context = formService(api);
     Map<String, String> errors = new Map<String, String>();

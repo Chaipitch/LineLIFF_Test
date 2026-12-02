@@ -102,7 +102,8 @@ same check-only validation. After the first deploy to a new org, schedule the ni
 **What it is for.** One settings record that tells the program which LINE app and Salesforce app to trust, plus a few
 switches. Changing a value here takes effect immediately — no developer needed. Nothing in it is secret.
 
-Setup → Custom Settings → **Sales Report Settings** → Manage → **Edit** (org default):
+Setup → Custom Metadata Types → **Sales Report Setting** → Manage Records → **Default** → **Edit**
+(create it with **New**, Label and Name `Default`, if it does not exist; D-61):
 
 | Field | What it does | Value |
 |---|---|---|
@@ -113,6 +114,7 @@ Setup → Custom Settings → **Sales Report Settings** → Manage → **Edit** 
 | Attachments Enabled | Lets reps attach photos/files to Log Activity | **Ticked** (on since 2026-11-04) |
 | Log Level | How much the program writes to the log | `WARN` (`INFO`/`DEBUG` only while investigating) |
 | Log Retention (days) | How long logs are kept before the nightly cleanup deletes them | Blank = 30 |
+| Re-login (days) | How many days a LINE link lasts before the rep must log in to Salesforce again (D-58) | Blank = 30 |
 
 **Status:** all set in `dev5` (2026-10-29; Attachments Enabled ticked again 2026-11-04). Since 2026-11-04 the setting has only
 these seven fields (D-48, D-49); limits such as search size, attachment size and the rate limit are fixed in code.
@@ -128,10 +130,13 @@ these seven fields (D-48, D-49); limits such as search size, attachment size and
 - **Sales Report User** — for every rep who will use the forms. Without it the rep can't finish the one-time login and
   Salesforce refuses to let the system act as them. It gives **no** access to records by itself; reps keep their
   normal Salesforce access to Accounts, Opportunities and activities.
+  **Never assign it to admins or integration users:** users with admin-level permissions (Modify All Data, View All
+  Data, Customize Application, Manage Users, Author Apex, Modify Metadata) are refused on every request, and the nightly
+  cleanup ends their links (D-57).
 
 Setup → Users → *user* → Permission Set Assignments → Edit Assignments → add the badge → Save.
 
-**Status in `dev5`:** both assigned to the test admin/rep. For real reps: assign *Sales Report User* to each (BA Q-S1).
+**Status in `dev5`:** both assigned to the test admin/rep. Since D-57 the test reps must be non-admin users (the admin testers are refused). For real reps: assign *Sales Report User* to each (BA Q-S1).
 
 ---
 
@@ -255,7 +260,7 @@ Save → **Download Certificate** (`.crt`, public part only — for L3-3). It ex
 | | Distribution State | **Local** | Only this org |
 | API (Enable OAuth Settings) | Enable OAuth | ✓ | |
 | | Callback URL | `https://login.salesforce.com/services/oauth2/success` | Required by the form; not used by this flow |
-| | OAuth Scopes | **api**, **id** (Access the identity URL service), **refresh_token** (Perform requests at any time) | api = read/save data as the rep; id = read the rep's name; refresh_token = Salesforce requires it for this flow even though no refresh token is issued |
+| | OAuth Scopes | **api** and **refresh_token** (Perform requests at any time) only | api = read/save data as the rep; refresh_token = Salesforce refuses the JWT bearer exchange without it (`refresh_token scope is required…`, tested in `dev5` 2026-12-02), even though no refresh token is issued. Not **id**: the app no longer calls the identity service (D-60) |
 | Flow Enablement | Enable JWT Bearer Flow | ✓ → upload the `.crt` | Accept notes stamped with our certificate |
 | Security | other options | defaults | |
 
@@ -297,6 +302,8 @@ Create, then:
   minute before seeing "Too many requests. Please wait a minute". *Why:* stops a stuck phone or a misuse from flooding
   Salesforce. Normal use (search, save, a few photos) stays far below 60.
 - **Nightly cleanup (L7).** Scheduled job *Sales Report cleanup* (Setup → Scheduled Jobs) runs every night at 02:00 and
+  ends Active links whose user was deactivated, lost *Sales Report Access* or has admin-level permissions (D-57) or
+  that are older than *Re-login (days)* (D-58),
   deletes used-up one-time codes, logs older than *Log Retention (days)* (blank = 30). Rate-limit counters live in Platform Cache and expire
   on their own (D-51).
   *Why:* keeps temporary data from piling up. In a new org (e.g. production) schedule it once:
@@ -380,7 +387,7 @@ the rest are edits to the front-end source, followed by a rebuild and a deploy o
 | A field's label (e.g. "Due Date Only" → "Date") | Object Manager → the field → Edit the label | Next open |
 | Which fields are required | The Task / Opportunity **page layout** of the reps' profile, or *Required* in the field set (D-31) | Next open |
 | Picklist values (Activity Type, Stage) | Object Manager → the field → Values | Next open |
-| Attachments on/off, log level | Custom Settings → **Sales Report Settings** (Part C). Limits (files, sizes, search length, rate limit, stages) are fixed in code (D-48) | Immediately |
+| Attachments on/off, log level | Custom Metadata Types → **Sales Report Setting** → Default (Part C). Limits (files, sizes, search length, rate limit, stages) are fixed in code (D-48) | Immediately |
 
 ### J2. Where the code lives
 

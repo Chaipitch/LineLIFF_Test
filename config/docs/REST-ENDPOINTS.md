@@ -38,7 +38,7 @@ Salesforce request ID — the same as `Request_Id__c` on the Sales Report Log en
 |---|---|---|
 | `TOKEN_MISSING` / `TOKEN_INVALID` / `TOKEN_EXPIRED` | 401 | Missing, invalid or expired LINE token (the page reloads once to get a fresh token) |
 | `NOT_LINKED` | 403 | This LINE account isn't connected; the page shows **Connect Salesforce** |
-| `NOT_AUTHORIZED` | 403 | Not allowed (e.g. someone else's Task, attachments switched off) |
+| `NOT_AUTHORIZED` | 403 | Not allowed (e.g. someone else's Task, attachments switched off). Also on every data endpoint and `/connection` when the linked user lacks *Sales Report Access* or has admin-level permissions (session gate, D-57) |
 | `RATE_LIMITED` | 429 | Over the per-minute limit for this LINE user |
 | `QUERY_TOO_SHORT` / `INVALID_INPUT` / `SAVE_FAILED` | 400 | Bad input or a Salesforce save error, usually with `fields` (field API name → message) |
 | `NO_ACCESS` | 403 | The rep's Salesforce user can't read that object or field (e.g. Opportunity on a Platform licence) |
@@ -57,11 +57,11 @@ Salesforce request ID — the same as `Request_Id__c` on the Sales Report Log en
 **Steps:**
 1. Verify the LINE token, which gives the LINE user ID and display name.
 2. Look up the active link for that LINE user. If the linked Salesforce user was deactivated, the link is ended here.
-3. If linked: run the JWT exchange as the rep and call `/services/oauth2/userinfo` as them. This also proves the "act as
-   the rep" setup works for this user.
+3. If linked: run the session gate and the JWT exchange as the rep (proves the "act as the rep" setup works for this
+   user) and take the name from the linked User. No API call (D-60; was `/services/oauth2/userinfo`).
 
-**Returns:** `{ linked, lineDisplayName, salesforceUserName }`. The page then shows the form, or the Connect screen if
-`linked` is false.
+**Returns:** `{ linked, lineDisplayName, salesforceUserName, opportunityEnabled }`. The page then shows the form, or the Connect screen if
+`linked` is false. `opportunityEnabled` (linked only) is false when the rep can't read Opportunity (D-59): the page then hides Update Opportunity.
 
 ## 2. `POST /link/start` — start the one-time login
 
@@ -129,7 +129,8 @@ from this.
 
 As the rep: the Account's Opportunities (open first, max 50) for **Related To** and its Contacts (by name, max 50) for
 **Name**. Returns `{ opportunities: [ { id, name, detail } ], contacts: [ { id, name, detail } ] }` (detail = stage /
-title).
+title). A rep who can't read Opportunity gets `opportunities: []` (Opportunity is not queried) and an `opportunityId` on
+POST is refused with `INVALID_INPUT` (D-59).
 
 ### `POST /activity` — create the Task
 
@@ -226,7 +227,7 @@ the image and a short link (checked 2026-11-09); empty means "keep the saved scr
 
 **Returns:** `{ id, name, accountId }`.
 
-A rep who can't read Opportunities at all (Platform licence, D-13) gets `NO_ACCESS` (403) and a plain message in LINE.
+A rep who can't read Opportunities at all (Platform licence, D-13) gets `NO_ACCESS` (403) and a plain message in LINE, checked before any call as the rep (D-59).
 
 ---
 

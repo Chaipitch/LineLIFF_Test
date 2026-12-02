@@ -71,7 +71,7 @@ public with sharing class SalesReportIdentityService {
       );
     }
     String accessToken = new SalesReportSessionCalloutService()
-      .accessTokenFor(link.User__r.Username);
+      .accessTokenFor(link);
     return new SalesReportOrgApiCalloutService(
       accessToken,
       link.User__r.TimeZoneSidKey,

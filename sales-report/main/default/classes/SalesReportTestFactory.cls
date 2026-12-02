@@ -9,18 +9,28 @@ public with sharing class SalesReportTestFactory {
   public static final String DISPLAY_NAME = 'Test Rep';
   public static final String ID_TOKEN = 'header.payload.signature';
 
-  public static SalesReport_Settings__c settings(String logLevel) {
-    SalesReport_Settings__c s = new SalesReport_Settings__c(
-      SetupOwnerId = UserInfo.getOrganizationId(),
+  /** The settings the code reads in this test (custom metadata in memory, D-61); change its fields directly. */
+  public static SalesReport_Setting__mdt settings(String logLevel) {
+    SalesReport_Setting__mdt s = new SalesReport_Setting__mdt(
       Line_Login_Channel_Id__c = CHANNEL_ID,
       Liff_Id__c = LIFF_ID,
       Log_Level__c = logLevel
     );
-    insert s;
+    SalesReportSettingsService.cached = s;
     return s;
   }
 
-  public static SalesReport_Settings__c settings() {
+  /** Only the given fields set (others blank, as with no record). */
+  public static SalesReport_Setting__mdt settings(Map<String, Object> values) {
+    SalesReport_Setting__mdt s = new SalesReport_Setting__mdt();
+    for (String field : values.keySet()) {
+      s.put(field, values.get(field));
+    }
+    SalesReportSettingsService.cached = s;
+    return s;
+  }
+
+  public static SalesReport_Setting__mdt settings() {
     return settings('DEBUG');
   }
 
@@ -78,12 +88,15 @@ public with sharing class SalesReportTestFactory {
     return data;
   }
 
-  /** A rep with the running user's profile (no profile names, P2), optionally with the Sales Report User set. */
+  /**
+   * A rep on a non-admin profile (no profile names, P2), optionally with the Sales Report User set. Admins never get a
+   * session (D-57), so reps must not share the running test user's (admin) profile.
+   */
   public static User rep(String tag, Boolean withSalesReportAccess) {
     String unique =
       tag + String.valueOf(Crypto.getRandomInteger()).replace('-', '');
     User u = new User(
-      ProfileId = UserInfo.getProfileId(),
+      ProfileId = repProfileId(),
       LastName = 'Rep ' + tag,
       Alias = ('sr' + tag).left(8),
       Email = unique + '@example.invalid',
@@ -110,6 +123,48 @@ public with sharing class SalesReportTestFactory {
       }
     }
     return [SELECT Id, Name, Username, IsActive FROM User WHERE Id = :u.Id];
+  }
+
+  private static Id cachedRepProfileId;
+
+  /** A standard-user profile without admin-level permissions whose licence has the most free seats. */
+  public static Id repProfileId() {
+    if (cachedRepProfileId != null) {
+      return cachedRepProfileId;
+    }
+    Map<Id, Integer> freeSeats = new Map<Id, Integer>();
+    for (UserLicense license : [
+      SELECT Id, TotalLicenses, UsedLicenses
+      FROM UserLicense
+      WHERE Status = 'Active'
+    ]) {
+      freeSeats.put(license.Id, license.TotalLicenses - license.UsedLicenses);
+    }
+    Integer best = 0;
+    for (Profile p : [
+      SELECT Id, UserLicenseId
+      FROM Profile
+      WHERE
+        UserType = 'Standard'
+        AND PermissionsModifyAllData = FALSE
+        AND PermissionsViewAllData = FALSE
+        AND PermissionsCustomizeApplication = FALSE
+        AND PermissionsManageUsers = FALSE
+        AND PermissionsAuthorApex = FALSE
+        AND PermissionsModifyMetadata = FALSE
+      ORDER BY Name
+    ]) {
+      Integer free = freeSeats.get(p.UserLicenseId);
+      if (free != null && free > best) {
+        best = free;
+        cachedRepProfileId = p.Id;
+      }
+    }
+    Assert.isNotNull(
+      cachedRepProfileId,
+      'Needs a non-admin profile with a free licence seat'
+    );
+    return cachedRepProfileId;
   }
 
   public static SalesReport_Line_Link__c link(
@@ -252,6 +307,11 @@ public with sharing class SalesReportTestFactory {
       .route('/ui-api/object-info/Task', 200, objectInfoBody)
       .route('/ui-api/layout/Task', 200, layoutBody)
       .route(
+        '/ui-api/record-defaults/create/Task',
+        200,
+        recordDefaultsBody('Task', objectInfoBody, layoutBody)
+      )
+      .route(
         '/ui-api/object-info/Task/picklist-values/',
         200,
         taskPicklistsBody()
@@ -266,6 +326,25 @@ public with sharing class SalesReportTestFactory {
         201,
         '{"id":"00T000000000001EAA","success":true,"errors":[]}'
       );
+  }
+
+  /** UI API record-defaults: the object info and the Create layout in one response (D-60). */
+  public static String recordDefaultsBody(
+    String objectName,
+    String objectInfoBody,
+    String layoutBody
+  ) {
+    return JSON.serialize(
+      new Map<String, Object>{
+        'objectInfos' => new Map<String, Object>{
+          objectName => JSON.deserializeUntyped(objectInfoBody)
+        },
+        'layout' => JSON.deserializeUntyped(layoutBody),
+        'record' => new Map<String, Object>{
+          'fields' => new Map<String, Object>()
+        }
+      }
+    );
   }
 
   public static SalesReportHttpMock taskApiMock() {

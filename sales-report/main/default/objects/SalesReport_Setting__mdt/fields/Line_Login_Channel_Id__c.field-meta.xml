@@ -4,12 +4,12 @@
     <description
   >LINE Login channel ID: client_id for ID-token verification and the expected aud. Not a secret.</description>
     <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
     <inlineHelpText
   >LINE Login channel ID: client_id for ID-token verification and the expected aud. Not a secret.</inlineHelpText>
     <label>LINE Login Channel ID</label>
     <length>20</length>
     <required>false</required>
-    <trackTrending>false</trackTrending>
     <type>Text</type>
     <unique>false</unique>
 </CustomField>

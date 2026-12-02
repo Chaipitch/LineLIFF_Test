@@ -4,12 +4,12 @@
     <description
   >Minimum level written to Sales Report Logs: ERROR, WARN, INFO or DEBUG. Blank = WARN.</description>
     <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
     <inlineHelpText
   >Minimum level written to Sales Report Logs: ERROR, WARN, INFO or DEBUG. Blank = WARN.</inlineHelpText>
     <label>Log Level</label>
     <length>10</length>
     <required>false</required>
-    <trackTrending>false</trackTrending>
     <type>Text</type>
     <unique>false</unique>
 </CustomField>

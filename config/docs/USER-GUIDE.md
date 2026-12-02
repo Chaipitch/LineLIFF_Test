@@ -23,7 +23,7 @@ Open the Sales Reporting chat in LINE. At the bottom you see two buttons:
 | Button | What it does |
 |---|---|
 | **Log Activity** | Records a visit, call or meeting as a Salesforce activity on a customer Account |
-| **Update Opportunity** | Updates the stage, amount, PreSales engineer and next step of one of an Account's deals |
+| **Update Opportunity** | Updates the stage, amount, PreSales engineer and next step of one of an Account's deals. Only if your Salesforce user can see Opportunities; otherwise LINE says it is not available and you can still log activities |
 
 ---
 
@@ -39,8 +39,14 @@ The first time you tap a button, Sales Report needs to know who you are in Sales
    <your name>?* Check that both names are yours, then tap **Connect**.
 5. LINE opens again on the form you chose. Done.
 
-You **never need to log in again** after this — not even when you restart your phone. Only if your administrator
-disconnects you, or your Salesforce user changes, will LINE ask you to log in once more.
+If your browser was still logged in to Salesforce from earlier (more than 10 minutes ago), step 4 instead says
+*"For your security, please log in to Salesforce again"*. Tap **Log out**, go back to LINE and tap **Connect Salesforce**
+again; this time Salesforce asks for your password. This makes sure it is really you, and lets you choose which
+Salesforce user to connect.
+
+You don't need to log in again for **30 days** — not even when you restart your phone. After 30 days, or if your
+administrator disconnects you or your Salesforce user changes, LINE shows **Connect Salesforce** again: log in once more
+the same way (steps 1–5). This keeps your Salesforce data safe if your phone or LINE account is lost.
 
 **Good to know**
 

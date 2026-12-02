@@ -4,12 +4,12 @@
     <description
   >Consumer key of the External Client App SalesReport_App (JWT issuer). Not a secret; the consumer secret is never stored.</description>
     <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
     <inlineHelpText
   >Consumer key of the External Client App SalesReport_App. Not a secret.</inlineHelpText>
     <label>ECA Consumer Key</label>
     <length>255</length>
     <required>false</required>
-    <trackTrending>false</trackTrending>
     <type>Text</type>
     <unique>false</unique>
 </CustomField>

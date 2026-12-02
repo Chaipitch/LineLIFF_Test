@@ -1,6 +1,7 @@
 /**
- * Single reader of SalesReport_Settings__c (org defaults). The setting holds only what differs per environment or what
- * an admin switches (D-48, D-49): LINE Login channel ID, LIFF ID, External Client App consumer key, certificate name,
+ * Single reader of the Sales Report Setting custom metadata record named Default (SalesReport_Setting__mdt, D-61; was
+ * the custom setting SalesReport_Settings__c). It holds only what differs per environment or what an admin switches
+ * (D-48, D-49): LINE Login channel ID, LIFF ID, External Client App consumer key, certificate name,
  * the Attachments switch and the log level / retention. Everything else is a fixed value below (tests may change the
  * @TestVisible ones). Blank fields fall back to the defaults.
  */
@@ -11,6 +12,10 @@ public with sharing class SalesReportSettingsService {
   static final Integer DEFAULT_LOG_RETENTION_DAYS = 30;
   @TestVisible
   static final Integer MAX_LOG_RETENTION_DAYS = 365;
+  @TestVisible
+  static final Integer DEFAULT_RELOGIN_DAYS = 30;
+  @TestVisible
+  static final Integer MAX_RELOGIN_DAYS = 365;
   /** Fixed values (were settings until D-48). */
   @TestVisible
   static Integer linkCodeTtl = 5;
@@ -34,7 +39,7 @@ public with sharing class SalesReportSettingsService {
   static Integer requestsPerMinute = 60;
 
   @TestVisible
-  private static SalesReport_Settings__c cached;
+  private static SalesReport_Setting__mdt cached;
 
   public static String lineLoginChannelId() {
     return trimToNull(settings().Line_Login_Channel_Id__c);
@@ -91,6 +96,15 @@ public with sharing class SalesReportSettingsService {
     return requestsPerMinute;
   }
 
+  /** Days a link lasts before the rep must log in to Salesforce again (L6, D-58); blank = DEFAULT_RELOGIN_DAYS. */
+  public static Integer reloginDays() {
+    Decimal days = settings().Relogin_Days__c;
+    if (days == null || days < 1) {
+      return DEFAULT_RELOGIN_DAYS;
+    }
+    return Math.min(days.intValue(), MAX_RELOGIN_DAYS);
+  }
+
   /** Days logs are kept, between 1 and MAX_LOG_RETENTION_DAYS; blank = DEFAULT_LOG_RETENTION_DAYS. */
   public static Integer logRetentionDays() {
     Decimal days = settings().Log_Retention_Days__c;
@@ -105,11 +119,17 @@ public with sharing class SalesReportSettingsService {
     return level == null ? DEFAULT_LOG_LEVEL : level.toUpperCase();
   }
 
-  private static SalesReport_Settings__c settings() {
+  public static final String RECORD_NAME = 'Default';
+
+  /** The Default record; none (or a test) = every field blank, so the defaults above apply. */
+  private static SalesReport_Setting__mdt settings() {
     if (cached == null) {
-      cached = SalesReport_Settings__c.getOrgDefaults();
+      // Tests never read the org's record (custom metadata is visible to tests): each test sets cached itself.
+      cached = Test.isRunningTest()
+        ? null
+        : SalesReport_Setting__mdt.getInstance(RECORD_NAME);
       if (cached == null) {
-        cached = new SalesReport_Settings__c();
+        cached = new SalesReport_Setting__mdt();
       }
     }
     return cached;

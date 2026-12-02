@@ -17,12 +17,11 @@ private class SalesReportAccountControllerTest {
 
   @IsTest
   static void linkedRepGetsAccountsThroughOwnSession() {
-    SalesReport_Settings__c settings = SalesReportTestFactory.settings();
+    SalesReport_Setting__mdt settings = SalesReportTestFactory.settings();
     settings.Eca_Consumer_Key__c = 'test-consumer-key';
-    update settings;
     SalesReportTestFactory.link(
       SalesReportTestFactory.LINE_USER_ID,
-      UserInfo.getUserId(),
+      SalesReportTestFactory.rep('api', true).Id,
       SalesReportLinkService.STATUS_ACTIVE
     );
     SalesReportSessionCalloutService.testAccessToken = 'session-token';

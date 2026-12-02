@@ -7,15 +7,15 @@ private class SalesReportOpportunityControllerTest {
   }
 
   private static void linkedRep() {
-    SalesReport_Settings__c settings = SalesReportTestFactory.settings();
+    SalesReport_Setting__mdt settings = SalesReportTestFactory.settings();
     settings.Eca_Consumer_Key__c = 'test-consumer-key';
-    update settings;
     SalesReportTestFactory.link(
       SalesReportTestFactory.LINE_USER_ID,
-      UserInfo.getUserId(),
+      SalesReportTestFactory.rep('api', true).Id,
       SalesReportLinkService.STATUS_ACTIVE
     );
     SalesReportSessionCalloutService.testAccessToken = 'session-token';
+    SalesReportFeatureService.testOpportunityEnabled = true;
     Test.setMock(
       HttpCalloutMock.class,
       SalesReportTestFactory.opportunityApiMock()
@@ -146,5 +146,32 @@ private class SalesReportOpportunityControllerTest {
     Test.stopTest();
 
     Assert.areEqual(403, RestContext.response.statusCode, 'Forbidden');
+  }
+
+  @IsTest
+  static void repWithoutOpportunityAccessGetsNoAccess() {
+    linkedRep();
+    SalesReportFeatureService.testOpportunityEnabled = false;
+    SalesReportHttpMock mock = SalesReportTestFactory.opportunityApiMock();
+    Test.setMock(HttpCalloutMock.class, mock);
+    request('GET', null)
+      .params.put('accountId', SalesReportTestFactory.ACCOUNT_ID);
+
+    Test.startTest();
+    SalesReportOpportunityController.getOpportunities();
+    Test.stopTest();
+
+    Assert.areEqual(403, RestContext.response.statusCode, 'Forbidden');
+    Assert.areEqual(
+      SalesReportException.NO_ACCESS,
+      ((Map<String, Object>) responseJson().get('error')).get('code'),
+      'Plain "ask your administrator" message in LINE'
+    );
+    for (HttpRequest req : mock.requests) {
+      Assert.isFalse(
+        req.getEndpoint().contains('/services/data/'),
+        'No call as the rep: ' + req.getEndpoint()
+      );
+    }
   }
 }

@@ -4,12 +4,12 @@
     <description
   >Unique name of the certificate that signs the JWT. Blank = SalesReport_JWT_Signing.</description>
     <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
     <inlineHelpText
   >Unique name of the JWT signing certificate. Blank = SalesReport_JWT_Signing.</inlineHelpText>
     <label>JWT Certificate Name</label>
     <length>64</length>
     <required>false</required>
-    <trackTrending>false</trackTrending>
     <type>Text</type>
     <unique>false</unique>
 </CustomField>

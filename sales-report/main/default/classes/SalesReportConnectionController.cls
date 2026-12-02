@@ -1,7 +1,7 @@
 /**
  * GET /services/apexrest/salesreport/v1/connection — first call of every LIFF page load: verifies the LINE ID token and
- * tells the page who the rep is. When the LINE user is linked, the Salesforce name is read through a session of the
- * rep (Option B), which also proves that the JWT exchange works for this user. Exposed to the Site guest user
+ * tells the page who the rep is. When the LINE user is linked, a session of the rep is requested (Option B), which
+ * proves the session gate and the JWT exchange pass for this user; the name comes from the link's User (no API call). Exposed to the Site guest user
  * (`global` is required by @RestResource). Order: LINE callout, link lookup (may unlink: DML), then org callouts only
  * when a link was found, then the log flush.
  */
@@ -20,14 +20,14 @@ global with sharing class SalesReportConnectionController {
       SalesReport_Line_Link__c link = new SalesReportLinkService()
         .findActiveLink(identity.sub);
       if (link != null) {
-        String accessToken = new SalesReportSessionCalloutService()
-          .accessTokenFor(link.User__r.Username);
-        Map<String, Object> userInfo = new SalesReportOrgApiCalloutService(
-            accessToken
-          )
-          .userInfo();
+        // The gate (and JWT exchange) proves this rep may have a session; the name comes from the link's User
+        // without an API call (G3, D-60; was GET /userinfo, which also needed the ECA's id scope).
+        new SalesReportSessionCalloutService().accessTokenFor(link);
+        body.salesforceUserName = link.User__r.Name;
         body.linked = true;
-        body.salesforceUserName = (String) userInfo.get('name');
+        body.opportunityEnabled = SalesReportFeatureService.opportunityEnabled(
+          link.User__c
+        );
       }
       SalesReportRestService.ok(body);
     } catch (Exception e) {

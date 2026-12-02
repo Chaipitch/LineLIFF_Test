@@ -27,7 +27,7 @@ private class SalesReportLiffPageControllerTest {
       labels.get('hello'),
       'Labels come from Custom Labels'
     );
-    Assert.areEqual(59, labels.size(), 'All page labels');
+    Assert.areEqual(60, labels.size(), 'All page labels');
   }
 
   @IsTest

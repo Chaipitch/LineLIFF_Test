@@ -275,4 +275,60 @@ private class SalesReportLinkPageControllerTest {
     }
     Assert.areEqual(0, logs().size(), 'Nothing to log');
   }
+
+  @IsTest
+  static void oldLoginIsAskedToLogInAgain() {
+    SalesReportTestFactory.settings();
+    User rep = SalesReportTestFactory.rep('stale', true);
+    String code = newCode();
+    SalesReportLinkPageController.testLoginTime = Datetime.now()
+      .addMinutes(-SalesReportLinkPageController.MAX_LOGIN_AGE_MINUTES - 1);
+
+    System.runAs(rep) {
+      SalesReportLinkPageController controller = open(code);
+      Assert.areEqual(
+        SalesReportLinkPageController.STATE_LOGIN_AGAIN,
+        controller.state,
+        'Older login: log in again'
+      );
+      Assert.isTrue(
+        controller.logoutUrl.endsWith('/secur/logout.jsp'),
+        controller.logoutUrl
+      );
+      controller.logVisit();
+      Assert.isNull(controller.confirm(), 'No redirect');
+      Assert.areEqual(
+        SalesReportLinkPageController.STATE_LOGIN_AGAIN,
+        controller.state,
+        'Connect refused too'
+      );
+    }
+    Assert.areEqual(
+      0,
+      [SELECT COUNT() FROM SalesReport_Line_Link__c],
+      'No link created'
+    );
+    List<SalesReport_Log__c> rows = logs();
+    Assert.areEqual(2, rows.size(), 'Visit and refused Connect logged');
+    Assert.isTrue(
+      rows[0].Message__c.startsWith('LOGIN_TOO_OLD'),
+      rows[0].Message__c
+    );
+  }
+
+  @IsTest
+  static void loginJustNowCanConnect() {
+    SalesReportTestFactory.settings();
+    User rep = SalesReportTestFactory.rep('fresh', true);
+    String code = newCode();
+    SalesReportLinkPageController.testLoginTime = Datetime.now().addMinutes(-1);
+
+    System.runAs(rep) {
+      Assert.areEqual(
+        SalesReportLinkPageController.STATE_CONFIRM,
+        open(code).state,
+        'Fresh login: Connect shown'
+      );
+    }
+  }
 }

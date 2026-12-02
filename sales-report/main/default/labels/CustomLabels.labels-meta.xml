@@ -327,6 +327,33 @@
     >This LINE account is already linked to another Salesforce user. Please contact your administrator to revoke that link first.</value>
     </labels>
     <labels>
+        <fullName>SalesReport_Link_Log_Out</fullName>
+        <categories>SalesReport</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>SalesReport_Link_Log_Out</shortDescription>
+        <value
+    >Log out</value>
+    </labels>
+    <labels>
+        <fullName>SalesReport_Link_Login_Again</fullName>
+        <categories>SalesReport</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>SalesReport_Link_Login_Again</shortDescription>
+        <value
+    >For your security, please log in to Salesforce again before connecting LINE.</value>
+    </labels>
+    <labels>
+        <fullName>SalesReport_Link_Login_Again_Steps</fullName>
+        <categories>SalesReport</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>SalesReport_Link_Login_Again_Steps</shortDescription>
+        <value
+    >Tap Log out below, then go back to LINE and tap Connect Salesforce again. You will be asked for your password.</value>
+    </labels>
+    <labels>
         <fullName>SalesReport_Link_Return</fullName>
         <categories>SalesReport</categories>
         <language>en_US</language>
@@ -446,6 +473,15 @@
         <protected>false</protected>
         <shortDescription>SalesReport_Opportunity_Title</shortDescription>
         <value>Update opportunity</value>
+    </labels>
+    <labels>
+        <fullName>SalesReport_Opportunity_Unavailable</fullName>
+        <categories>SalesReport</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>SalesReport_Opportunity_Unavailable</shortDescription>
+        <value
+    >Update Opportunity is not available for your Salesforce user. You can still log your activities.</value>
     </labels>
     <labels>
         <fullName>SalesReport_Related_Account_Only</fullName>

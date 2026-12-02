@@ -4,12 +4,12 @@
     <description
   >LIFF app ID passed to the LIFF page for liff.init. Not a secret.</description>
     <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
     <inlineHelpText
   >LIFF app ID passed to the LIFF page for liff.init. Not a secret.</inlineHelpText>
     <label>LIFF ID</label>
     <length>40</length>
     <required>false</required>
-    <trackTrending>false</trackTrending>
     <type>Text</type>
     <unique>false</unique>
 </CustomField>
