@@ -63,7 +63,7 @@ with API access) need their own check.
 | Tasks, files, Opportunity changes | The customer's own business data | Standard Salesforce | Customer's policy |
 
 Each Platform Starter licence adds 20 MB of data storage on top of the edition's base (10 GB on Enterprise Edition).
-Open point: ended LINE Links are kept forever; a retention rule for them (e.g. delete after 2 years) would cap growth.
+Ended LINE Links are kept as history by decision (D-64); no retention rule.
 
 ## 5. Site page views
 

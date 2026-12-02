@@ -5,7 +5,8 @@
  * - The active keys follow the status: an Active link holds its User Id and LINE user ID in the two unique keys, an
  *   ended link holds neither. One active link per User and per LINE account is therefore enforced by the database.
  * - Ending a link (Active to Revoked or Unlinked) fills Unlinked At, Unlinked By (the administrator, never the Site
- *   guest) and a default Unlink Reason.
+ *   guest) and a default Unlink Reason. Automatic ends (Unlinked with reason User deactivated, Access removed or
+ *   Re-login required, set by the app or the nightly cleanup) leave Unlinked By blank, whoever runs the job (D-64).
  * - An ended link keeps its status (it cannot be made Active again or re-ended), and the LINE user and Salesforce User of a link never change: every
  *   link is a new record, so the old ones stay as audit history.
  *
@@ -14,6 +15,13 @@
 public with sharing class SalesReportLineLinkTriggerHandler {
   public static final String REASON_REVOKED = 'Revoked by admin';
   public static final String REASON_ADMIN = 'Admin';
+  /** Reasons the app sets itself when it ends a link (D-57, D-58): no person ended it, so Unlinked By stays blank. */
+  @TestVisible
+  static final Set<String> AUTOMATIC_REASONS = new Set<String>{
+    SalesReportLinkService.REASON_DEACTIVATED,
+    SalesReportLinkService.REASON_ACCESS_REMOVED,
+    SalesReportLinkService.REASON_RELOGIN
+  };
 
   public static void beforeSave(
     List<SalesReport_Line_Link__c> links,
@@ -67,8 +75,16 @@ public with sharing class SalesReportLineLinkTriggerHandler {
     if (link.Unlinked_At__c == null) {
       link.Unlinked_At__c = Datetime.now();
     }
-    // The Site guest ends links of deactivated users; it is not a person, so Unlinked By stays blank then.
-    if (link.Unlinked_By__c == null && UserInfo.getUserType() == 'Standard') {
+    // The Site guest ends links of deactivated users and the nightly cleanup ends links automatically; neither is a
+    // person ending the link, so Unlinked By stays blank then (D-64).
+    Boolean automatic =
+      link.Status__c == SalesReportLinkService.STATUS_UNLINKED &&
+      AUTOMATIC_REASONS.contains(link.Unlink_Reason__c);
+    if (
+      link.Unlinked_By__c == null &&
+      !automatic &&
+      UserInfo.getUserType() == 'Standard'
+    ) {
       link.Unlinked_By__c = UserInfo.getUserId();
     }
     if (link.Unlink_Reason__c == null) {

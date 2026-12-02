@@ -38,7 +38,7 @@ Every custom field gets a **Description** (for admins) and, where users see it, 
 | `Unlinked_At__c` | Unlinked At | Date/Time | No | — | — | Filled by the trigger when a link ends. |
 | `Unlink_Reason__c` | Unlink Reason | Picklist (restricted): `Revoked by admin`, `Admin`, `User deactivated`, `Relinked to another User`, `Replaced by new LINE account`, `Access removed`, `Re-login required` | No | — | — | Default when ending: Revoked → `Revoked by admin`, Unlinked by hand → `Admin`. The nightly cleanup sets `User deactivated` or `Access removed` (no Sales Report Access, or admin-level permissions, D-57); a link older than *Re-login (days)* gets `Re-login required` (D-58). The last two values are only on links ended before D-44 ("latest wins"). |
 | `Line_Display_Name__c` | LINE Display Name | Text(255) | No | — | — | LINE display name at linking time (verified token), so admins can recognise the account. |
-| `Unlinked_By__c` | Unlinked By | Lookup(User) | No | — | — | Admin who ended the link (filled by the trigger); blank for automatic unlinks by the Site guest. |
+| `Unlinked_By__c` | Unlinked By | Lookup(User) | No | — | — | Admin who ended the link (filled by the trigger); blank for automatic unlinks (reasons *User deactivated*, *Access removed*, *Re-login required*), whether the Site guest or the nightly cleanup ended it (D-64). |
 
 ### 1.2 `SalesReport_Link_Code__c` — one-time link codes
 
