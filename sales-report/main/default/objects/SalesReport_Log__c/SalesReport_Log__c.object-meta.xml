@@ -4,7 +4,7 @@
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
     <description
-  >Sales Report (LINE LIFF) application log, written by SalesReportLogService. Never contains tokens, codes, secrets or full LINE user IDs. Admin-only (D-18).</description>
+  >Sales Report (LINE LIFF) application log, written by SalesReportLogService. Never contains tokens, codes, secrets or full LINE user IDs. Admin-only.</description>
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>

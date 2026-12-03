@@ -9,7 +9,7 @@
         <name>SalesReport_Access</name>
     </customPermissions>
     <description
-  >Sales Report (LINE LIFF) reps: the one-time link page and the Sales Report Access custom permission. Grants no object access (D-19). Pre-authorises the External Client App SalesReport_App (set on the app).</description>
+  >Sales Report (LINE LIFF) reps: the one-time link page and the Sales Report Access custom permission. Grants no object access. Pre-authorises the External Client App SalesReport_App (set on the app).</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Sales Report User</label>
     <pageAccesses>

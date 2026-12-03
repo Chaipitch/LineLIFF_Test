@@ -130,13 +130,12 @@ these seven fields (D-48, D-49); limits such as search size, attachment size and
 - **Sales Report User** — for every rep who will use the forms. Without it the rep can't finish the one-time login and
   Salesforce refuses to let the system act as them. It gives **no** access to records by itself; reps keep their
   normal Salesforce access to Accounts, Opportunities and activities.
-  **Never assign it to admins or integration users:** users with admin-level permissions (Modify All Data, View All
-  Data, Customize Application, Manage Users, Author Apex, Modify Metadata) are refused on every request, and the nightly
-  cleanup ends their links (D-57).
+  Admins may hold it too and then use the app like any rep (D-65). Give it only to people who should use the app, and
+  never to integration users.
 
 Setup → Users → *user* → Permission Set Assignments → Edit Assignments → add the badge → Save.
 
-**Status in `dev5`:** both assigned to the test admin/rep. Since D-57 the test reps must be non-admin users (the admin testers are refused). For real reps: assign *Sales Report User* to each (BA Q-S1).
+**Status in `dev5`:** both assigned to the test admin/rep. Since D-65 admins may use the app too; the non-admin test reps show what a normal rep sees. For real reps: assign *Sales Report User* to each (BA Q-S1).
 
 ---
 
@@ -302,7 +301,7 @@ Create, then:
   minute before seeing "Too many requests. Please wait a minute". *Why:* stops a stuck phone or a misuse from flooding
   Salesforce. Normal use (search, save, a few photos) stays far below 60.
 - **Nightly cleanup (L7).** Scheduled job *Sales Report cleanup* (Setup → Scheduled Jobs) runs every night at 02:00 and
-  ends Active links whose user was deactivated, lost *Sales Report Access* or has admin-level permissions (D-57) or
+  ends Active links whose user was deactivated or lost *Sales Report Access* (D-57) or
   that are older than *Re-login (days)* (D-58),
   deletes used-up one-time codes, logs older than *Log Retention (days)* (blank = 30). Rate-limit counters live in Platform Cache and expire
   on their own (D-51).

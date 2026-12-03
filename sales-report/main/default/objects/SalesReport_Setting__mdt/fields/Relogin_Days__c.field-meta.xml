@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Relogin_Days__c</fullName>
     <description
-  >A LINE link ends this many days after the rep logged in to Salesforce to link; the rep then logs in again (TerraSky review L6, D-58). Blank = 30; between 1 and 365.</description>
+  >A LINE link ends this many days after the rep logged in to Salesforce to link; the rep then logs in again (TerraSky review L6). Blank = 30; between 1 and 365.</description>
     <externalId>false</externalId>
     <fieldManageability>SubscriberControlled</fieldManageability>
     <inlineHelpText

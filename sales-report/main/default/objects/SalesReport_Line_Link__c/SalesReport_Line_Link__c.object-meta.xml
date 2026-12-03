@@ -4,7 +4,7 @@
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
     <description
-  >Sales Report: LINE user to Salesforce User mapping (D-08). One record per LINE user. Written only by SalesReportLinkService (D-19). To unlink a rep, set Status to Unlinked or delete the record.</description>
+  >Sales Report: links a LINE account to a Salesforce user. One record per link; ended links are kept as history. Written only by the Sales Report app. To disconnect a rep, open their Active record and press Revoke.</description>
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>

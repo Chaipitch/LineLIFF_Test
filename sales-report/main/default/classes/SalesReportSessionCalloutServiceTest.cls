@@ -128,10 +128,25 @@ private class SalesReportSessionCalloutServiceTest {
   }
 
   @IsTest
-  static void adminIsRefused() {
+  static void adminWithSalesReportAccessGetsSession() {
     // The test runs as an admin (deploy user); without one there is nothing to check here.
     if (!runningUserIsAdmin()) {
       return;
+    }
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      Id ps = [SELECT Id FROM PermissionSet WHERE Name = 'SalesReport_User'].Id;
+      if (
+        [
+          SELECT COUNT()
+          FROM PermissionSetAssignment
+          WHERE AssigneeId = :UserInfo.getUserId() AND PermissionSetId = :ps
+        ] == 0
+      ) {
+        insert new PermissionSetAssignment(
+          AssigneeId = UserInfo.getUserId(),
+          PermissionSetId = ps
+        );
+      }
     }
     consumerKey();
     // Not inserted: the running user may hold a real active link in the org (unique Active User Key).
@@ -140,21 +155,20 @@ private class SalesReportSessionCalloutServiceTest {
       Status__c = SalesReportLinkService.STATUS_ACTIVE,
       Linked_At__c = Datetime.now()
     );
-    SalesReportSessionCalloutService.testAccessToken = 'never-used';
+    SalesReportSessionCalloutService.testAccessToken = 'session-token';
 
-    SalesReportException e = exchangeExpectingFailure(link);
-
-    Assert.areEqual(
-      SalesReportSessionCalloutService.PROBLEM_ADMIN,
+    Assert.isFalse(
       SalesReportSessionCalloutService.problems(
           new Set<Id>{ UserInfo.getUserId() }
         )
-        .get(UserInfo.getUserId()),
-      'Admin found by the bulk check too'
+        .containsKey(UserInfo.getUserId()),
+      'Admins are allowed (D-65)'
     );
-
-    Assert.areEqual(SalesReportException.NOT_AUTHORIZED, e.code, 'Admin');
-    Assert.isTrue(e.getMessage().contains('admin'), e.getMessage());
+    Assert.areEqual(
+      'session-token',
+      new SalesReportSessionCalloutService().accessTokenFor(link),
+      'Admin gets a session'
+    );
   }
 
   @IsTest
