@@ -7,8 +7,8 @@
  * Its one entry point, accessTokenFor(link), first checks on every request that
  * - the link is Active, belongs to a User and is younger than Re-login (days) (L6, D-58),
  * - the User is active,
- * - the User has the Sales Report Access custom permission (granted by Sales Report User), and
- * - the User has no admin-level permission (ADMIN_PERMISSIONS, from the profile or any permission set).
+ * - the User has the Sales Report Access custom permission (granted by Sales Report User).
+ * Administrators are allowed like any other user who has Sales Report Access (D-65; refused from D-57 until D-65).
  * Only then is the JWT signed. Callers get the link from SalesReportLinkService.findActiveLink() with a verified LINE
  * user ID (SalesReportIdentityService), so no request value can choose the user.
  *
@@ -26,24 +26,12 @@ public without sharing class SalesReportSessionCalloutService {
   /** Why a user may not have a session (gate result per User Id; no entry = allowed). */
   public static final String PROBLEM_INACTIVE = 'INACTIVE';
   public static final String PROBLEM_NO_ACCESS = 'NO_ACCESS';
-  public static final String PROBLEM_ADMIN = 'ADMIN';
-
-  /** Users with any of these never get a session through LINE: one bug must not hand out admin access (L4). */
-  @TestVisible
-  static final List<String> ADMIN_PERMISSIONS = new List<String>{
-    'PermissionsModifyAllData',
-    'PermissionsViewAllData',
-    'PermissionsCustomizeApplication',
-    'PermissionsManageUsers',
-    'PermissionsAuthorApex',
-    'PermissionsModifyMetadata'
-  };
 
   /** Tests set this instead of a real exchange (needs a certificate and an External Client App in the org). */
   @TestVisible
   private static String testAccessToken;
 
-  /** Gate, then JWT exchange. NOT_LINKED for an ended link or inactive user; NOT_AUTHORIZED for no access or admin. */
+  /** Gate, then JWT exchange. NOT_LINKED for an ended link or inactive user; NOT_AUTHORIZED for no access. */
   public String accessTokenFor(SalesReport_Line_Link__c link) {
     if (
       link == null ||
@@ -76,13 +64,6 @@ public without sharing class SalesReportSessionCalloutService {
         SalesReportException.NOT_AUTHORIZED,
         403,
         'The linked Salesforce user does not have the Sales Report Access permission (Sales Report User).'
-      );
-    }
-    if (problem == PROBLEM_ADMIN) {
-      throw SalesReportException.of(
-        SalesReportException.NOT_AUTHORIZED,
-        403,
-        'The linked Salesforce user has admin-level permissions; Sales Report does not issue sessions for admins.'
       );
     }
     return exchange(
@@ -125,11 +106,8 @@ public without sharing class SalesReportSessionCalloutService {
     }
 
     Set<Id> withAccess = usersWithAccess(active);
-    Set<Id> admins = adminUsers(active);
     for (Id userId : active) {
-      if (admins.contains(userId)) {
-        result.put(userId, PROBLEM_ADMIN);
-      } else if (!withAccess.contains(userId)) {
+      if (!withAccess.contains(userId)) {
         result.put(userId, PROBLEM_NO_ACCESS);
       }
     }
@@ -183,26 +161,6 @@ public without sharing class SalesReportSessionCalloutService {
       WITH SYSTEM_MODE
     ]) {
       users.add(assignment.AssigneeId);
-    }
-    return users;
-  }
-
-  /** Users with an admin-level permission. Every profile is a permission set too, so profiles are included. */
-  private static Set<Id> adminUsers(Set<Id> userIds) {
-    List<String> conditions = new List<String>();
-    for (String field : ADMIN_PERMISSIONS) {
-      conditions.add('PermissionSet.' + field + ' = TRUE');
-    }
-    Set<Id> users = new Set<Id>();
-    List<SObject> rows = Database.queryWithBinds(
-      'SELECT AssigneeId FROM PermissionSetAssignment WHERE AssigneeId IN :userIds AND (' +
-        String.join(conditions, ' OR ') +
-        ')',
-      new Map<String, Object>{ 'userIds' => userIds },
-      AccessLevel.SYSTEM_MODE
-    );
-    for (SObject row : rows) {
-      users.add((Id) row.get('AssigneeId'));
     }
     return users;
   }

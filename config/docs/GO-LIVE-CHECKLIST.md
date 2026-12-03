@@ -99,8 +99,7 @@ record is not deployed with the code). Blank fields use the code defaults:
 - [ ] **H** · Field set **Sales Report Account Search** — add extra search fields if the BA wants (e.g. Thai name).
 - [ ] **H** · Task **Type** picklist values agreed with the BA (Q-A2).
 - [ ] **H** · Assign **Sales Report User** to every rep; **Sales Report Admin** to the admins who manage links and logs.
-      Never give *Sales Report User* to admins or integration users: they are refused (D-57). Check: no user with
-      System Administrator (or Modify All Data) holds it.
+      Give *Sales Report User* only to people who should use the app (admins may, D-65); never to integration users.
 - [ ] **H** · Add the **Sales Report LINE Links** and **Sales Report Logs** tabs to the admins' app if wanted.
 
 ## 7. LINE (LINE Developers Console / OA Manager, L)
