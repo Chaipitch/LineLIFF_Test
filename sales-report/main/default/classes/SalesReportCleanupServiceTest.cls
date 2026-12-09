@@ -137,6 +137,7 @@ private class SalesReportCleanupServiceTest {
       [
         SELECT Id, Status__c, Unlink_Reason__c, Active_Line_Key__c
         FROM SalesReport_Line_Link__c
+        WITH SYSTEM_MODE
       ]
     );
     Assert.areEqual(

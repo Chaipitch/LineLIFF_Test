@@ -10,6 +10,7 @@ private class SalesReportSessionCalloutServiceTest {
       SELECT Id, Status__c, User__c, Linked_At__c
       FROM SalesReport_Line_Link__c
       WHERE Id = :link.Id
+      WITH SYSTEM_MODE
     ];
   }
 
