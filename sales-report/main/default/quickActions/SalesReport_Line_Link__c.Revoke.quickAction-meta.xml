@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description
-  >Ends an active LINE link (D-44): Status Revoked; the trigger fills Unlinked At / By and clears the active keys. The rep links again from LINE, which creates a new link record.</description>
+  >Ends an active LINE link: Status Revoked; the trigger fills Unlinked At / By and clears the active keys. The rep links again from LINE, which creates a new link record.</description>
     <fieldOverrides>
         <field>Status__c</field>
         <literalValue>Revoked</literalValue>

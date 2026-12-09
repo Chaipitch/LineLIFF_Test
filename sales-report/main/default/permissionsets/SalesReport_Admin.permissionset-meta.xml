@@ -5,7 +5,7 @@
         <name>SalesReport_Setting__mdt</name>
     </customMetadataTypeAccesses>
     <description
-  >Sales Report (LINE LIFF) administrators: read and clean up logs, view settings. Manage LINE links: set Status to Unlinked or delete a link to disconnect a rep.</description>
+  >Sales Report (LINE LIFF) administrators: read and clean up logs, view settings. Manage LINE links: press Revoke on a rep's Active link to disconnect them.</description>
     <fieldPermissions>
         <editable>false</editable>
         <field>SalesReport_Log__c.Message__c</field>

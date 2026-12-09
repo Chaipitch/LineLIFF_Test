@@ -9,7 +9,12 @@
         <name>SalesReport_Access</name>
     </customPermissions>
     <description
-  >Sales Report (LINE LIFF) reps: the one-time link page and the Sales Report Access custom permission. Grants no object access (D-19). Pre-authorises the External Client App SalesReport_App (set on the app).</description>
+  >Sales Report (LINE LIFF) reps: link page, Sales Report Access permission, edit access to Task field Request Approval from Manager. No object access. Pre-authorises External Client App SalesReport_App.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Request_Approval_from_Manager__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Sales Report User</label>
     <pageAccesses>

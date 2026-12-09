@@ -38,7 +38,7 @@ Salesforce request ID — the same as `Request_Id__c` on the Sales Report Log en
 |---|---|---|
 | `TOKEN_MISSING` / `TOKEN_INVALID` / `TOKEN_EXPIRED` | 401 | Missing, invalid or expired LINE token (the page reloads once to get a fresh token) |
 | `NOT_LINKED` | 403 | This LINE account isn't connected; the page shows **Connect Salesforce** |
-| `NOT_AUTHORIZED` | 403 | Not allowed (e.g. someone else's Task, attachments switched off). Also on every data endpoint and `/connection` when the linked user lacks *Sales Report Access* or has admin-level permissions (session gate, D-57) |
+| `NOT_AUTHORIZED` | 403 | Not allowed (e.g. someone else's Task, attachments switched off). Also on every data endpoint and `/connection` when the linked user lacks *Sales Report Access* (session gate, D-57; admins allowed since D-65) |
 | `RATE_LIMITED` | 429 | Over the per-minute limit for this LINE user |
 | `QUERY_TOO_SHORT` / `INVALID_INPUT` / `SAVE_FAILED` | 400 | Bad input or a Salesforce save error, usually with `fields` (field API name → message) |
 | `NO_ACCESS` | 403 | The rep's Salesforce user can't read that object or field (e.g. Opportunity on a Platform licence) |

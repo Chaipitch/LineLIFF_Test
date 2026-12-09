@@ -1,6 +1,6 @@
 /**
  * Nightly housekeeping (L7), scheduled with schedule(): ends Active links whose User may no longer have a session
- * (deactivated, lost Sales Report Access, or now an admin: the same gate as every request, TA review L7, D-57) or
+ * (deactivated or lost Sales Report Access: the same gate as every request, TA review L7, D-57) or
  * that are older than Re-login (days) (L6, D-58),
  * deletes one-time link codes a day after they expired, logs older than Log Retention (days). Up to MAX_ROWS rows of each kind per run (rate-limit counters live in Platform
  * Cache and expire on their own, D-51);

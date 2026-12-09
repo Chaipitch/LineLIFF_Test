@@ -305,7 +305,7 @@ private class SalesReportLinkPageControllerTest {
     }
     Assert.areEqual(
       0,
-      [SELECT COUNT() FROM SalesReport_Line_Link__c],
+      [SELECT COUNT() FROM SalesReport_Line_Link__c WITH SYSTEM_MODE],
       'No link created'
     );
     List<SalesReport_Log__c> rows = logs();
