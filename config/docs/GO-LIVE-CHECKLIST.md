@@ -14,10 +14,9 @@ Tick each box as you go. Values marked `<…>` go into `ENVIRONMENTS.md` → Pro
 
 - [ ] **C / user** · Merge every open pull request into `main` and deploy from `main` (on 2026-12-09:
       Chaipitch/LineLIFF_Test#2 — admins allowed, settings page layout, descriptions). Production gets what is on `main`.
-- [ ] **User / BA** · **Blocker:** the Log Activity field set uses `Task.Request_Approval_from_Manager__c` (D-56), which
-      exists in `dev5` but **not in production** (checked 2026-12-09). Either create the field in production first (and
-      whatever uses it, e.g. an approval process), or remove it from field set `SalesReport_Activity_Form` before the
-      deploy. Without one of these the deploy fails.
+- [ ] **C** · `Task.Request_Approval_from_Manager__c` (D-56) was missing in production (checked 2026-12-09). It is now
+      part of the package (`objects/Activity/fields/`, a checkbox with no automation, copied from `dev5`), and *Sales
+      Report User* gives reps edit access to it, so the normal deploy creates it. Nothing to do by hand.
 - [ ] **BA** · Go-live date, UAT owner and sign-off (Q-S2, Q-T2).
 - [ ] **BA / H** · Rep list and licences: Opportunities need a full Salesforce licence; Platform-licence reps can only
       log activities (D-13). The app hides Update Opportunity for them by itself (D-59).
@@ -39,7 +38,7 @@ Tick each box as you go. Values marked `<…>` go into `ENVIRONMENTS.md` → Pro
       a Site `LineWebhook` (LINE OA); the new Site `SalesReport_Site` must not reuse it.
 - [ ] **C** · Every field in the five field sets exists in production; the deploy fails otherwise. Checked 2026-12-09:
       all 16 Opportunity fields (incl. `PreSales_Engineer__c`, `Next_Step_Custom__c`, `Next_Step_Due_Date__c`, D-46) and
-      the Account field exist; **`Task.Request_Approval_from_Manager__c` is missing** (step 0 blocker).
+      the Account field exist; `Task.Request_Approval_from_Manager__c` is missing and comes with the deploy (step 0).
 - [ ] **C** · The Opportunity validation rule `Require_Main_PreSales_Engineer_When_Stag` — if it also crashes on old
       unnumbered stages in production, give the admin the suggested fix (`IMPLEMENTATION-PLAN.md`, L5c).
 - [ ] **H** · Production has **My Domain** deployed and a free **Site** (Setup → Sites shows the domain).

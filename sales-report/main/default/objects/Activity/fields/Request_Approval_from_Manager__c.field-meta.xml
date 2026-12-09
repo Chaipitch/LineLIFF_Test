@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Request_Approval_from_Manager__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description
+  >Ticked by the rep on Log Activity in LINE (Sales Report) to ask for manager approval. Stores the tick only; no automation is attached.</description>
+    <label>Request Approval from Manager</label>
+    <type>Checkbox</type>
+</CustomField>
