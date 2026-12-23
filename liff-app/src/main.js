@@ -10,6 +10,7 @@ import { createActivityForm } from "./activityForm.js";
 import { createOpportunityForm } from "./opportunityForm.js";
 import { uploadFiles } from "./attachments.js";
 import { renderSummary } from "./formFields.js";
+import { postSummaryToChat } from "./chatPost.js";
 
 const RELOAD_FLAG = "salesReport.reloadedForToken";
 const FORMS = { activity: "activityTitle", opportunity: "opportunityTitle" };
@@ -119,7 +120,13 @@ function showHome(me, formKey) {
       createPicker: newPicker,
       attachments: config.attachments,
       onSaved: (result, failed, summary) =>
-        showActivitySaved(me, result, failed, summary),
+        showActivitySaved(
+          me,
+          result,
+          failed,
+          summary,
+          postSummaryToChat(labels.activityTitle, summary)
+        ),
       onError: handleApiError
     });
     card.append(form.element);
@@ -129,7 +136,13 @@ function showHome(me, formKey) {
       labels,
       createPicker: newPicker,
       minChars: (config.accountSearch || {}).minChars || 2,
-      onSaved: (result, summary) => showOpportunitySaved(me, result, summary),
+      onSaved: (result, summary) =>
+        showOpportunitySaved(
+          me,
+          result,
+          summary,
+          postSummaryToChat(labels.opportunityTitle, summary)
+        ),
       onError: handleApiError
     });
     card.append(form.element);
@@ -165,26 +178,28 @@ function identityBar(me) {
   return bar;
 }
 
-function showOpportunitySaved(me, result, summary) {
+function showOpportunitySaved(me, result, summary, chatStatus) {
   const card = el("section", "sr-card");
   card.append(el("h1", "sr-title", labels.opportunityTitle));
   card.append(
     el("p", "sr-message", format(labels.opportunitySaved, result.name || ""))
   );
   if (summary) card.append(renderSummary(summary));
+  if (chatStatus) card.append(chatStatus);
   card.append(button(labels.updateAnother, () => showHome(me, "opportunity")));
   if (liff.isInClient())
     card.append(button(labels.close, () => liff.closeWindow(), true));
   render(identityBar(me), card);
 }
 
-function showActivitySaved(me, result, failed, summary) {
+function showActivitySaved(me, result, failed, summary, chatStatus) {
   const card = el("section", "sr-card");
   card.append(el("h1", "sr-title", labels.activityTitle));
   card.append(
     el("p", "sr-message", format(labels.activitySaved, result.subject || ""))
   );
   if (summary) card.append(renderSummary(summary));
+  if (chatStatus) card.append(chatStatus);
   if (failed && failed.length) {
     card.append(
       el("p", "sr-error", format(labels.uploadFailed, failed.length))
@@ -199,7 +214,7 @@ function showActivitySaved(me, result, failed, summary) {
           retry.textContent = format(labels.uploading, done, total);
         }
       );
-      showActivitySaved(me, result, stillFailed, summary);
+      showActivitySaved(me, result, stillFailed, summary, chatStatus);
     });
     card.append(retry);
   }
